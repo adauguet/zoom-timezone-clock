@@ -41,7 +41,7 @@ submitted to the Zoom App Marketplace for review on 2026-10-16. Public pages for
 
 ## Requirements
 
-- Node.js 20.6 or newer
+- Node.js 20 or newer
 - A Zoom account that can create apps on the [Marketplace](https://marketplace.zoom.us)
   (company accounts often need an admin to enable *Zoom for Developers* first)
 - Zoom desktop client 5.10.6 or newer (Camera Mode / `drawWebView`)
@@ -54,23 +54,22 @@ submitted to the Zoom App Marketplace for review on 2026-10-16. Public pages for
 ```bash
 npm install
 cp .env.example .env     # fill in the Development credentials and PUBLIC_URL
-npm run dev              # Express server on PORT (default 3000)
+npm run dev              # the Worker, locally (wrangler dev) on http://localhost:3001
 npm test                 # unit tests for the time/label formatting
 ```
 
-Open `http://localhost:<PORT>` in a normal browser to preview the settings panel, and
-`http://localhost:<PORT>/?view=camera` to preview the overlay on a placeholder background. Outside Zoom
+Open `http://localhost:3001` in a normal browser to preview the settings panel, and
+`http://localhost:3001/?view=camera` to preview the overlay on a placeholder background. Outside Zoom
 the SDK is unavailable, so the app falls back to this preview mode.
 
-`npm run worker:dev` runs the production Worker locally instead (`wrangler dev` on port 3001; it reads
-`.env` too). Both servers serve the same `public/` frontend.
+Locally, values in `.env` (credentials, `PUBLIC_URL`) override the production `vars` in `wrangler.jsonc`.
 
 ### Testing inside Zoom
 
 Zoom only loads HTTPS pages, so expose the local server through a tunnel:
 
 ```bash
-cloudflared tunnel --url http://localhost:<PORT> # prints https://<random-words>.trycloudflare.com
+cloudflared tunnel --url http://localhost:3001   # prints https://<random-words>.trycloudflare.com
 ```
 
 Then set that URL as `PUBLIC_URL` in `.env` and in the four **Development** fields in the Marketplace
@@ -109,7 +108,7 @@ Then join a meeting, open **Apps** in the toolbar, pick *Timezone Clock*, and cl
 Production runs on Cloudflare Workers, configured in `wrangler.jsonc`:
 
 - `worker/` serves `public/` as static assets, adds the OWASP headers Zoom requires, and handles
-  `/auth/install`, `/auth/callback` and `/healthz`. It is a port of `server/` to Web-standard APIs.
+  `/auth/install`, `/auth/callback` and `/healthz`.
 - The build step copies the Zoom Apps SDK from `node_modules` into `public/vendor/` (git-ignored).
 - The Worker is bound to the custom domain `timezoneclock.app`; the `workers.dev` URL is disabled.
   `PUBLIC_URL` is set in `vars` so the OAuth redirect always uses that domain.
@@ -127,10 +126,6 @@ The domain is registered with and served by Cloudflare, and is verified in the M
 (*Verify Domains*) with a DNS TXT record. A `workers.dev` subdomain can't be verified, because Zoom checks
 the registrable domain, which belongs to Cloudflare.
 
-The `Dockerfile` and the Express `server/` still work as a self-hosted alternative (set `PUBLIC_URL`,
-`ZOOM_CLIENT_ID`, `ZOOM_CLIENT_SECRET` and `SESSION_SECRET` as environment variables), but they are not
-used in production.
-
 ## Project layout
 
 ```
@@ -139,8 +134,6 @@ worker/
   index.js             Worker entry: routing, static assets
   securityHeaders.js   OWASP headers Zoom requires (CSP, HSTS, nosniff, referrer policy)
   oauth.js             /auth/install and /auth/callback (code exchange + deep link back to Zoom)
-server/                Express equivalent of worker/, used for local development
-Dockerfile             Optional self-hosted image (node:22-alpine) for the Express server
 public/
   index.html           Sidebar panel + overlay markup
   styles.css           Panel styles and the clock badge
