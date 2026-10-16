@@ -1,0 +1,20 @@
+// Cloudflare Workers config. Secrets (ZOOM_CLIENT_ID, ZOOM_CLIENT_SECRET, SESSION_SECRET)
+// are set with `npx wrangler secret put <NAME>`, never in this file.
+// PUBLIC_URL pins the OAuth redirect to the custom domain (falls back to the request origin).
+{
+  "name": "zoom-timezone-clock",
+  "main": "worker/index.js",
+  "routes": [{ "pattern": "timezoneclock.app", "custom_domain": true }],
+  "workers_dev": false,
+  "vars": { "PUBLIC_URL": "https://timezoneclock.app" },
+  "compatibility_date": "2026-10-01",
+  "build": {
+    "command": "mkdir -p public/vendor && cp node_modules/@zoom/appssdk/dist/sdk.es.js public/vendor/zoom-sdk.js"
+  },
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "observability": { "enabled": true }
+}

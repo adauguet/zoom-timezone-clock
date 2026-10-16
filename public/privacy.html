@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Timezone Clock Privacy</title>
+    <link rel="stylesheet" href="/pages.css" />
+  </head>
+  <body>
+  <main>
+    <nav>
+      <strong>Timezone Clock</strong>
+      <a href="/docs">Documentation</a>
+      <a href="/support">Support</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+    </nav>
+    <h1>Privacy Policy</h1>
+    <p class="muted">Effective 16 October 2026</p>
+
+    <p>Timezone Clock ("the app") is a Zoom App published by Antoine Dauguet ("I", "me"), who is the data
+    controller for the purposes of the EU General Data Protection Regulation (GDPR). The short version:
+    the app has no accounts, no database and no analytics, and it does not store your personal data on any server.</p>
+
+    <h2>What the app processes, and where</h2>
+    <ul>
+      <li><strong>Your time zone and local time</strong> are read from your own device and used inside your Zoom client to draw the clock. They are never sent to my server.</li>
+      <li><strong>Your camera video</strong> is composited with the clock by the Zoom client on your computer, using Zoom's Camera Mode. The app's server never receives your video.</li>
+      <li><strong>Your Zoom participant identifier</strong> is obtained from Zoom inside the meeting, only so the Zoom client knows which video to draw. It is not sent to my server.</li>
+      <li><strong>Your display settings</strong> (clock position, format, size, label, mirroring) are saved in your Zoom client's local storage on your device. They never leave your device.</li>
+    </ul>
+
+    <h2>Installing the app</h2>
+    <p>When you add the app, Zoom sends an authorization code to the app's server. The server exchanges it for
+    a Zoom access token, uses that token once to open the app in your Zoom client, and then discards it. Tokens
+    are not stored, and the app makes no other calls to Zoom on your behalf. During installation a short-lived
+    security cookie (valid for 10 minutes) protects the sign-in from forgery; it contains no personal data.</p>
+
+    <h2>Hosting and logs</h2>
+    <p>The app is hosted on Cloudflare Workers. Like any web host, Cloudflare processes technical request data
+    such as IP address, requested URL, browser type and time of request, and keeps operational logs for a
+    limited period. I use these logs only to keep the app running and to troubleshoot errors. See
+    <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare's privacy policy</a>. Zoom's handling of your
+    data is covered by <a href="https://www.zoom.com/en/trust/privacy/">Zoom's privacy statement</a>.</p>
+
+    <h2>What I do not do</h2>
+    <ul>
+      <li>No selling, sharing or renting of personal data.</li>
+      <li>No advertising, tracking or analytics.</li>
+      <li>No access to meeting audio, chat, recordings or participant lists.</li>
+    </ul>
+
+    <h2>Legal basis and your rights</h2>
+    <p>The limited processing above is necessary to provide the app you chose to use (GDPR Art. 6(1)(b)) and
+    for my legitimate interest in operating it securely (Art. 6(1)(f)). You have the right to access, correct,
+    erase or restrict processing of your personal data, and to object to it. Because the app stores no personal data on its server, there is normally nothing for me to retrieve or delete. For any request, write to
+    <a href="mailto:zoom.timezone.clock@icloud.com">zoom.timezone.clock@icloud.com</a>. You may also lodge a
+    complaint with the French data protection authority, the <a href="https://www.cnil.fr/">CNIL</a>.</p>
+
+    <h2>Children</h2>
+    <p>The app is not directed at children and collects no data that would identify them.</p>
+
+    <h2>Changes</h2>
+    <p>If this policy changes, the new version will be published on this page with a new effective date.</p>
+    <footer>Timezone Clock is published by Antoine Dauguet and is not affiliated with or endorsed by Zoom Communications, Inc. · <a href="/legal">Legal notice</a></footer>
+  </main>
+  </body>
+</html>

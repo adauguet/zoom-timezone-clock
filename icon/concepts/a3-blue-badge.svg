@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3e7ec"/><stop offset="1" stop-color="#c4cad2"/></linearGradient></defs>
+    <rect width="512" height="512" fill="url(#bg)"/><g fill="#a3abb5" opacity="0.6">
+  <circle cx="256" cy="300" r="78"/>
+  <path d="M96 512 C 96 420, 170 388, 256 388 C 342 388, 416 420, 416 512 Z"/></g>
+    <rect x="232" y="56" width="224" height="132" rx="28" fill="#0e72ed"/>
+    <text x="344" y="128" text-anchor="middle" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif" font-weight="700" font-size="70" fill="#fff">14:05</text>
+    <rect x="296" y="150" width="96" height="14" rx="7" fill="#fff" opacity="0.7"/></svg>

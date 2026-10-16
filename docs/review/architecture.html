@@ -1,0 +1,107 @@
+<!doctype html><meta charset=utf-8><title>Timezone Clock Architecture</title>
+<style>
+html,body{margin:0;background:#fff;font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;color:#1b1b1f}
+svg text{font-family:inherit}
+.t{font-size:26px;font-weight:700}.st{font-size:15px;fill:#5c5c66}
+.bt{font-size:17px;font-weight:700}.bs{font-size:13px;fill:#3d3d46}.ls{font-size:13px;fill:#1b1b1f}
+.n{font-size:12px;font-weight:700;fill:#fff}
+</style>
+<svg width="1600" height="1120" viewBox="0 0 1600 1120" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3d3d46"/></marker>
+  <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0e72ed"/></marker>
+</defs>
+<text x="40" y="52" class="t">Timezone Clock: architecture and data flows</text>
+<text x="40" y="80" class="st">Zoom App (Layers API, Camera Mode). No database, no stored tokens, no third-party services besides Zoom and the Cloudflare host.</text>
+
+<!-- Zoom desktop client -->
+<rect x="40" y="120" width="700" height="600" rx="16" fill="#f3f6fb" stroke="#9db7dd" stroke-width="2"/>
+<text x="64" y="156" class="bt">Participant's Zoom desktop client (5.10.6+)</text>
+<text x="64" y="178" class="bs">Embedded webviews load the app's static frontend from the Worker over HTTPS</text>
+
+<rect x="70" y="200" width="280" height="230" rx="12" fill="#fff" stroke="#c9d3e3"/>
+<text x="88" y="230" class="bt">Sidebar webview</text>
+<text x="88" y="252" class="bs">Running context: inMeeting</text>
+<text x="88" y="280" class="bs">index.html, app.js, sidebar.js</text>
+<text x="88" y="302" class="bs">Settings UI + live preview</text>
+<text x="88" y="324" class="bs">Start / stop the overlay:</text>
+<text x="88" y="344" class="bs">runRenderingContext({view:"camera"})</text>
+<text x="88" y="364" class="bs">closeRenderingContext()</text>
+<text x="88" y="392" class="bs">Settings saved in localStorage</text>
+<text x="88" y="412" class="bs">(on the participant's device only)</text>
+
+<rect x="440" y="200" width="270" height="230" rx="12" fill="#fff" stroke="#c9d3e3"/>
+<text x="456" y="230" class="bt">Camera webview</text>
+<text x="456" y="252" class="bs">Running context: inCamera</text>
+<text x="456" y="280" class="bs">index.html, app.js, camera.js, clock.js</text>
+<text x="456" y="302" class="bs">getUserContext() → participantUUID</text>
+<text x="456" y="324" class="bs">drawParticipant(own camera, z=1)</text>
+<text x="456" y="346" class="bs">drawWebView(transparent clock, z=2)</text>
+<text x="456" y="368" class="bs">Clock from Intl API + device time zone</text>
+<text x="456" y="390" class="bs">onMyMediaChange → redraw on resize</text>
+
+<path d="M352 300 H438" stroke="#3d3d46" stroke-width="2" marker-end="url(#a)" marker-start="url(#a)"/>
+<text x="395" y="290" class="ls" text-anchor="middle">postMessage</text>
+<text x="395" y="320" class="ls" text-anchor="middle">onMessage</text>
+
+<rect x="70" y="460" width="640" height="110" rx="12" fill="#fff" stroke="#c9d3e3"/>
+<text x="88" y="490" class="bt">Zoom Apps SDK (@zoom/appssdk 0.16.41)</text>
+<text x="88" y="514" class="bs">zoomSdk.config() with declared capabilities. Served by the app's own origin (/vendor/zoom-sdk.js)</text>
+<text x="88" y="536" class="bs">so the Content-Security-Policy stays script-src 'self'. No external scripts, fonts or analytics.</text>
+
+<rect x="70" y="600" width="640" height="96" rx="12" fill="#e8f1ff" stroke="#9db7dd"/>
+<text x="88" y="630" class="bt">Composited video stream (Zoom Camera Mode)</text>
+<text x="88" y="654" class="bs">Camera + clock are composited locally by the Zoom client into the participant's own video.</text>
+<text x="88" y="676" class="bs">Other participants (desktop, web, mobile) just see the video. The app's server never receives video.</text>
+
+<!-- Worker -->
+<rect x="900" y="120" width="660" height="330" rx="16" fill="#fff7ee" stroke="#f0b37a" stroke-width="2"/>
+<text x="924" y="156" class="bt">Cloudflare Worker (timezoneclock.app)</text>
+<text x="924" y="178" class="bs">Stateless JavaScript on Cloudflare Workers. No database, no KV, no cookies beyond OAuth state.</text>
+<text x="924" y="214" class="bs">• Static assets: public/ (HTML, CSS, ES modules, Zoom SDK bundle)</text>
+<text x="924" y="238" class="bs">• OWASP headers on every response: HSTS, CSP, X-Content-Type-Options, Referrer-Policy</text>
+<text x="924" y="262" class="bs">• GET /auth/install: signed state cookie (HMAC-SHA256, 10 min) → redirect to Zoom</text>
+<text x="924" y="286" class="bs">• GET /auth/callback: verify state, exchange code, fetch deep link, redirect</text>
+<text x="924" y="310" class="bs">• GET /healthz, /privacy, /terms, /support, /docs, /legal</text>
+<text x="924" y="344" class="bs">Secrets (Workers secrets): ZOOM_CLIENT_ID, ZOOM_CLIENT_SECRET, SESSION_SECRET</text>
+<text x="924" y="368" class="bs">Access token is used once for the deep link, then discarded (never stored or logged).</text>
+<text x="924" y="402" class="bs">Logs: Cloudflare request/error logs only (no personal data written by the app).</text>
+
+<!-- Zoom cloud -->
+<rect x="900" y="510" width="660" height="210" rx="16" fill="#f3f6fb" stroke="#9db7dd" stroke-width="2"/>
+<text x="924" y="546" class="bt">Zoom platform</text>
+<text x="924" y="580" class="bs">• OAuth authorize: https://zoom.us/oauth/authorize (scope zoomapp:inmeeting)</text>
+<text x="924" y="604" class="bs">• Token endpoint: POST https://zoom.us/oauth/token (authorization_code)</text>
+<text x="924" y="628" class="bs">• Deep link: POST https://api.zoom.us/v2/zoomapp/deeplink</text>
+<text x="924" y="662" class="bs">No other Zoom REST API calls. No webhooks, no meeting data, audio, chat</text>
+<text x="924" y="684" class="bs">or participant lists are accessed.</text>
+
+<!-- arrows -->
+<path d="M740 260 H900" stroke="#0e72ed" stroke-width="2.5" marker-end="url(#b)"/>
+<text x="752" y="250" class="ls">HTTPS GET pages</text>
+<text x="752" y="278" class="ls">and assets</text>
+<path d="M1230 450 V510" stroke="#0e72ed" stroke-width="2.5" marker-end="url(#b)" marker-start="url(#b)"/>
+<text x="1242" y="486" class="ls">OAuth code exchange + deep link (HTTPS)</text>
+
+<!-- Install flow -->
+<rect x="40" y="760" width="1520" height="330" rx="16" fill="#fff" stroke="#d5d9e0" stroke-width="2"/>
+<text x="64" y="796" class="bt">Flow 1: Install (once per user)</text>
+<g class="bs">
+<circle cx="76" cy="826" r="12" fill="#0e72ed"/><text x="71" y="830" class="n">1</text>
+<text x="98" y="831" class="bs">User clicks Add on the Marketplace (or opens /auth/install). Worker sets a signed state cookie and redirects to zoom.us/oauth/authorize.</text>
+<circle cx="76" cy="856" r="12" fill="#0e72ed"/><text x="71" y="860" class="n">2</text>
+<text x="98" y="861" class="bs">User consents. Zoom redirects to /auth/callback?code&amp;state. Worker verifies state against the cookie (timing-safe HMAC compare).</text>
+<circle cx="76" cy="886" r="12" fill="#0e72ed"/><text x="71" y="890" class="n">3</text>
+<text x="98" y="891" class="bs">Worker exchanges the code at zoom.us/oauth/token, calls /v2/zoomapp/deeplink once, discards the token, and redirects the browser to the deep link.</text>
+
+<text x="64" y="940" class="bt">Flow 2: In a meeting</text>
+<circle cx="76" cy="970" r="12" fill="#0e72ed"/><text x="71" y="974" class="n">4</text>
+<text x="98" y="975" class="bs">Participant opens the app: Zoom loads the sidebar webview from the Worker. zoomSdk.config() returns runningContext = inMeeting.</text>
+<circle cx="76" cy="1000" r="12" fill="#0e72ed"/><text x="71" y="1004" class="n">5</text>
+<text x="98" y="1005" class="bs">"Show my local time" → runRenderingContext({view:"camera"}). Zoom starts Camera Mode and loads the camera webview (inCamera).</text>
+<circle cx="76" cy="1030" r="12" fill="#0e72ed"/><text x="71" y="1034" class="n">6</text>
+<text x="98" y="1035" class="bs">Camera webview draws the participant's camera and the transparent clock layer. Settings changes travel sidebar → camera via postMessage.</text>
+<circle cx="76" cy="1060" r="12" fill="#0e72ed"/><text x="71" y="1064" class="n">7</text>
+<text x="98" y="1065" class="bs">"Hide the clock" → closeRenderingContext(). No meeting data leaves the client; the Worker only serves static files during the meeting.</text>
+</g>
+</svg>

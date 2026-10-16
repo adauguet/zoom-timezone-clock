@@ -1,0 +1,29 @@
+/* Styles for the public info pages (privacy, terms, support, docs). */
+:root {
+  --bg: #ffffff;
+  --text: #1b1b1f;
+  --muted: #5c5c66;
+  --accent: #0b5cc4;
+  --border: #e2e2e8;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #1b1b1f; --text: #f2f2f5; --muted: #a4a4b0; --accent: #5aa2ff; --border: #35353d; }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 32px 16px 64px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+  color: var(--text);
+  background: var(--bg);
+}
+main { max-width: 720px; margin: 0 auto; }
+nav { display: flex; flex-wrap: wrap; gap: 4px 16px; padding-bottom: 16px; margin-bottom: 24px; border-bottom: 1px solid var(--border); }
+nav strong { margin-right: auto; }
+a { color: var(--accent); }
+h1 { font-size: 1.8rem; margin: 0 0 4px; }
+h2 { font-size: 1.15rem; margin: 28px 0 8px; }
+.muted { color: var(--muted); }
+li { margin: 4px 0; }
+footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 0.9rem; color: var(--muted); }

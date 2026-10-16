@@ -1,0 +1,29 @@
+{
+  "name": "zoom-timezone-clock",
+  "version": "1.0.0",
+  "description": "Zoom App that stamps each participant's local time onto the top-right corner of their video (Layers API, Camera Mode).",
+  "type": "module",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch --env-file-if-exists=.env server/index.js",
+    "test": "node --test",
+    "worker:dev": "wrangler dev --port 3001",
+    "deploy": "wrangler deploy"
+  },
+  "engines": {
+    "node": ">=20.6"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@zoom/appssdk": "^0.16.41",
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "wrangler": "^4.151.1"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "workerd@1.20261012.1": true
+  }
+}

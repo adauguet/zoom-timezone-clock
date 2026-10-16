@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><defs></defs>
+    <rect width="512" height="512" fill="#1c2026"/>
+    
+      <rect x="40" y="40" width="208" height="208" rx="24" fill="#3a4a63"/>
+      <g fill="#ffffff" opacity="0.18"><circle cx="144" cy="170" r="38"/><path d="M74 248 C 74 212, 106 202, 144 202 C 182 202, 214 212, 214 248 Z"/></g>
+      <rect x="148" y="60" width="80" height="48" rx="12" fill="#000" fill-opacity="0.55"/>
+      <circle cx="188" cy="84" r="12" fill="#ffd166"/>
+      <rect x="264" y="40" width="208" height="208" rx="24" fill="#4b3f5f"/>
+      <g fill="#ffffff" opacity="0.18"><circle cx="368" cy="170" r="38"/><path d="M298 248 C 298 212, 330 202, 368 202 C 406 202, 438 212, 438 248 Z"/></g>
+      <rect x="372" y="60" width="80" height="48" rx="12" fill="#000" fill-opacity="0.55"/>
+      <path d="M418 70 a15 15 0 1 0 8 26 a12 12 0 1 1 -8 -26 Z" fill="#c9d4ff"/>
+      <rect x="40" y="264" width="208" height="208" rx="24" fill="#3f5a52"/>
+      <g fill="#ffffff" opacity="0.18"><circle cx="144" cy="394" r="38"/><path d="M74 472 C 74 436, 106 426, 144 426 C 182 426, 214 436, 214 472 Z"/></g>
+      <rect x="148" y="284" width="80" height="48" rx="12" fill="#000" fill-opacity="0.55"/>
+      <circle cx="188" cy="308" r="12" fill="#ffd166"/>
+      <rect x="264" y="264" width="208" height="208" rx="24" fill="#5a4a3a"/>
+      <g fill="#ffffff" opacity="0.18"><circle cx="368" cy="394" r="38"/><path d="M298 472 C 298 436, 330 426, 368 426 C 406 426, 438 436, 438 472 Z"/></g>
+      <rect x="372" y="284" width="80" height="48" rx="12" fill="#000" fill-opacity="0.55"/>
+      <path d="M418 294 a15 15 0 1 0 8 26 a12 12 0 1 1 -8 -26 Z" fill="#c9d4ff"/></svg>
