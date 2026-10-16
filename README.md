@@ -31,6 +31,10 @@ regular gallery view. This app uses the Zoom Apps **Layers API in Camera Mode** 
 Each participant who wants their time shown runs the app once. Settings (position, 12/24h, label,
 size, seconds, mirroring) live in the sidebar and are pushed live to the overlay via `postMessage`.
 
+The frontend is written in [Elm](https://elm-lang.org) (`src/`). A thin JS layer (`public/app.js`)
+configures the Zoom Apps SDK and connects it to Elm through ports, together with localStorage and
+the browser's `Intl` time zone data, which Elm can't read itself.
+
 ## Production
 
 The app is live at **<https://timezoneclock.app>**, served by a Cloudflare Worker (`worker/`), and was
@@ -42,6 +46,8 @@ submitted to the Zoom App Marketplace for review on 2026-10-16. Public pages for
 ## Requirements
 
 - Node.js 20 or newer
+- [Elm](https://guide.elm-lang.org/install/elm.html) 0.19.2 on your `PATH` (`elm make` runs on every build;
+  `elm-test` is pinned to the matching 0.19.2 release in `package.json`)
 - A Zoom account that can create apps on the [Marketplace](https://marketplace.zoom.us)
   (company accounts often need an admin to enable *Zoom for Developers* first)
 - Zoom desktop client 5.10.6 or newer (Camera Mode / `drawWebView`)
@@ -54,8 +60,8 @@ submitted to the Zoom App Marketplace for review on 2026-10-16. Public pages for
 ```bash
 npm install
 cp .env.example .env     # fill in the Development credentials and PUBLIC_URL
-npm run dev              # the Worker, locally (wrangler dev) on http://localhost:3001
-npm test                 # unit tests for the time/label formatting
+npm run dev              # builds, then runs the Worker on http://localhost:3001 (rebuilds on src/ changes)
+npm test                 # elm-test (formatting, settings) + node --test (Intl clock reading)
 ```
 
 Open `http://localhost:3001` in a normal browser to preview the settings panel, and
@@ -109,7 +115,8 @@ Production runs on Cloudflare Workers, configured in `wrangler.jsonc`:
 
 - `worker/` serves `public/` as static assets, adds the OWASP headers Zoom requires, and handles
   `/auth/install`, `/auth/callback` and `/healthz`.
-- The build step copies the Zoom Apps SDK from `node_modules` into `public/vendor/` (git-ignored).
+- The build step (`npm run build`) compiles `src/Main.elm` to `public/elm.js` and copies the Zoom Apps SDK
+  from `node_modules` into `public/vendor/` (both git-ignored).
 - The Worker is bound to the custom domain `timezoneclock.app`; the `workers.dev` URL is disabled.
   `PUBLIC_URL` is set in `vars` so the OAuth redirect always uses that domain.
 
@@ -134,20 +141,23 @@ worker/
   index.js             Worker entry: routing, static assets
   securityHeaders.js   OWASP headers Zoom requires (CSP, HSTS, nosniff, referrer policy)
   oauth.js             /auth/install and /auth/callback (code exchange + deep link back to Zoom)
+elm.json               Elm project (application) and test dependencies
+src/                   Elm frontend
+  Main.elm             Sidebar panel and camera overlay: model, update, view, ports
+  Clock.elm            Time and label formatting from a clock reading
+  Settings.elm         Settings types, defaults, lenient JSON decoding
 public/
-  index.html           Sidebar panel + overlay markup
+  index.html           Page shell: loads elm.js and app.js
+  app.js               zoomSdk.config(), Elm init, ports <-> Zoom SDK / localStorage / clock
+  clockReading.js      Reads hour/minute/offset/abbreviation in a time zone with Intl
   styles.css           Panel styles and the clock badge
-  app.js               zoomSdk.config(), dispatch on runningContext
-  sidebar.js           Settings UI, start/stop camera mode, live preview
-  camera.js            inCamera context: drawParticipant + drawWebView, settings via onMessage
-  clock.js             Time / label formatting (pure, unit-tested)
-  settings.js          Defaults, validation, localStorage persistence
   docs.html, support.html, privacy.html, terms.html, legal.html, pages.css
                        Public pages linked from the Marketplace listing
 icon/                  Marketplace icon (icon.svg + PNGs), cover/, gallery/, concepts/
 docs/review/           Architecture diagram submitted for Marketplace review
+tests/                 elm-test: ClockTest.elm, SettingsTest.elm
 test/
-  clock.test.js
+  clockReading.test.js node --test for the Intl reader
 ```
 
 ## Notes and limitations
@@ -166,7 +176,7 @@ test/
 - Tested live on 2026-10-16: the overlay renders, other participants see it unmirrored, and settings
   changes and *Hide the clock* keep working after the host role is passed to someone else. **Not yet
   tested:** *starting* the overlay as a non-host. The SDK reference lists `drawParticipant` as
-  "Host, Co-Host", so if that fails, check `camera.js` (`drawLayers`) first.
+  "Host, Co-Host", so if that fails, check `connectCamera` in `public/app.js` (`drawLayers`) first.
 - Clock text uses the participant's system locale and detected IANA time zone; if a laptop's clock or
   time zone is wrong, the overlay will be wrong too.
 

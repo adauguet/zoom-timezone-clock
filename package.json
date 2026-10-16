@@ -5,9 +5,10 @@
   "type": "module",
   "main": "worker/index.js",
   "scripts": {
+    "build": "mkdir -p public/vendor && cp node_modules/@zoom/appssdk/dist/sdk.es.js public/vendor/zoom-sdk.js && elm make src/Main.elm --optimize --output=public/elm.js",
     "dev": "wrangler dev --port 3001",
     "deploy": "wrangler deploy",
-    "test": "node --test"
+    "test": "elm-test && node --test"
   },
   "engines": {
     "node": ">=20"
@@ -17,6 +18,7 @@
     "@zoom/appssdk": "^0.16.41"
   },
   "devDependencies": {
+    "elm-test": "^0.19.2-1",
     "wrangler": "^4.151.1"
   },
   "allowScripts": {

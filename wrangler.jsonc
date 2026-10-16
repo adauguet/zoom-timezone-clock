@@ -9,7 +9,8 @@
   "vars": { "PUBLIC_URL": "https://timezoneclock.app" },
   "compatibility_date": "2026-10-01",
   "build": {
-    "command": "mkdir -p public/vendor && cp node_modules/@zoom/appssdk/dist/sdk.es.js public/vendor/zoom-sdk.js"
+    "command": "npm run build",
+    "watch_dir": "src"
   },
   "assets": {
     "directory": "./public",

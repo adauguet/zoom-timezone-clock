@@ -4,3 +4,5 @@ public/vendor/
 .wrangler/
 .dev.vars
 .DS_Store
+public/elm.js
+elm-stuff/
