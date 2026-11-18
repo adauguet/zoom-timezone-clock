@@ -8,8 +8,7 @@ _Last updated: 2026-11-18_
   Zoom account, published as a trader (EU). While it is in review, Zoom locks the app's configuration,
   including the Development URLs.
 - **Production:** <https://timezoneclock.app> (Cloudflare Worker, custom domain verified in Zoom).
-  Since 2026-11-18 it serves the **Elm frontend** from `main` (tag `deployed-2026-11-18c`, Worker
-  version `8d2d6d4e`). It was deployed while Zoom's review was still open, so the reviewers now see
+  Since 2026-11-18 it serves the **Elm frontend** from `main` (first deployed as tag `deployed-2026-11-18c`). It was deployed while Zoom's review was still open, so the reviewers now see
   the Elm version instead of the JavaScript one that was submitted. Both request the same nine SDK
   capabilities and offer the same features.
   Public pages: `/docs`, `/support`, `/privacy`, `/terms`, `/legal`.
@@ -18,7 +17,7 @@ _Last updated: 2026-11-18_
   stores no token), shows fixed info pages on errors, and only redirects to Zoom deep links.
   `SESSION_SECRET` is gone, including from Cloudflare. A Marketplace remove-and-re-add was tested and works.
   This was a server-only change (same scopes, URLs and capabilities), so it needed no new submission.
-- **Install counter (built 2026-11-18, not deployed):** `/auth/callback` counts each outcome
+- **Install counter (deployed 2026-11-18, tag `deployed-2026-11-18d`, Worker version `d13d21c1`):** `/auth/callback` counts each outcome
   (installed, denied, failed, no code, deep link failed) as an anonymous event in Workers Analytics
   Engine (README, "Install counts"). The privacy
   page was reworded for it (it used to say "no analytics", and still mentioned the removed state
@@ -63,6 +62,8 @@ Skipped: what a second participant sees. Still untested: starting the overlay as
 
 - Local dev: `npm run dev` (Wrangler, port 3001, rebuilds on `src/` changes; reads `.env`).
   Requires Elm 0.19.2 on the `PATH`; `elm-test` is pinned to `0.19.2-1` to match.
+- If `elm` on the `PATH` is not 0.19.2 (a Nix shell can put 0.19.1 first), prefix the npm scripts:
+  `PATH="/usr/local/bin:$PATH" npm run deploy`.
 - The `.env` `PUBLIC_URL` currently points at an expired quick tunnel
   (`smallest-ensures-beside-allen.trycloudflare.com`); a new tunnel gives a new URL each time.
 - Production secrets live in Cloudflare (`npx wrangler secret list`), not in the repo.
