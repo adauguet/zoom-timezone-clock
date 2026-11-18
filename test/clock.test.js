@@ -1,6 +1,13 @@
-import { test } from "node:test";
+import { test, mock } from "node:test";
 import assert from "node:assert/strict";
-import { formatTime, formatLabel, utcOffsetFor, cityFromTimeZone, abbreviationFor } from "../public/clock.js";
+import {
+  formatTime,
+  formatLabel,
+  utcOffsetFor,
+  cityFromTimeZone,
+  abbreviationFor,
+  startTicker,
+} from "../public/clock.js";
 
 const summer = new Date("2026-07-15T12:34:56Z"); // CEST, PDT
 const winter = new Date("2026-01-15T00:04:56Z");
@@ -35,4 +42,26 @@ test("labels", () => {
   assert.equal(formatLabel(summer, { timeZone: "Europe/Paris", label: "city" }), "Paris");
   assert.equal(formatLabel(summer, { timeZone: "Europe/Paris", label: "city-offset" }), "Paris · UTC+2");
   assert.equal(abbreviationFor(summer, "America/Los_Angeles", "en-US"), "PDT");
+});
+
+test("turning seconds on starts ticking right away, not at the next minute", () => {
+  mock.timers.enable({ apis: ["setTimeout", "Date"], now: new Date("2026-07-15T12:34:10Z") });
+  try {
+    const settings = { hour12: "false", seconds: false, label: "none" };
+    const timeEl = { textContent: "" };
+    const ticker = startTicker({ timeEl, labelEl: { textContent: "" }, getSettings: () => settings, timeZone: "UTC" });
+    assert.equal(timeEl.textContent, "12:34");
+
+    settings.seconds = true;
+    ticker.refresh();
+    assert.equal(timeEl.textContent, "12:34:10");
+    mock.timers.tick(1020);
+    assert.equal(timeEl.textContent, "12:34:11");
+    mock.timers.tick(1000);
+    assert.equal(timeEl.textContent, "12:34:12");
+
+    ticker.stop();
+  } finally {
+    mock.timers.reset();
+  }
 });

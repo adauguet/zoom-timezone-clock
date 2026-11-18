@@ -92,11 +92,18 @@ export function startTicker({ timeEl, labelEl, badgeEl, getSettings, timeZone })
     }, delay);
   }
 
-  render();
-  schedule();
+  // Also used when settings change: the pending wake-up may be a minute away while
+  // the new settings ask for seconds, so it has to be rescheduled.
+  function refresh() {
+    clearTimeout(timer);
+    render();
+    schedule();
+  }
+
+  refresh();
 
   return {
-    refresh: render,
+    refresh,
     stop() {
       clearTimeout(timer);
     },
