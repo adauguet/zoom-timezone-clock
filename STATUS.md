@@ -24,6 +24,11 @@ _Last updated: 2026-11-18_
   cookie). Planned second step, after Zoom's approval: count uninstalls from Zoom's
   `app_deauthorized` event, which needs an endpoint URL registered in the Marketplace settings and
   so an update submission.
+- **Auto-start (deployed 2026-11-18, tag `deployed-2026-11-18e`, Worker version `924736c9`):** the
+  clock starts as soon as the app opens in a meeting, so Zoom's "auto-open in meetings" shows it
+  with no click. A *Show the clock automatically* setting (on by default) turns this off. Tested
+  live through a quick tunnel with the dev app before deploying. Frontend-only change (same
+  capabilities, scopes and URLs), so it needs no new submission.
 - **Pre-Elm JavaScript frontend:** retired from production. Its last deployed state is the tag
   `deployed-2026-11-18b` (with a fix for seconds not ticking until the next minute, a bug the Elm
   version never had). To roll back, check out that tag in a git worktree and run `npm run deploy` there.
