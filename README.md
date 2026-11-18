@@ -19,7 +19,8 @@ about to go to bed.
 Zoom does not expose participants' time zones, and no app can draw on *other* people's tiles in the
 regular gallery view. This app uses the Zoom Apps **Layers API in Camera Mode** instead:
 
-1. A participant opens the app in a meeting and clicks **Show my local time on my video**.
+1. A participant opens the app in a meeting (or Zoom auto-opens it). The clock starts on its own,
+   unless *Show the clock automatically* is off; then they click **Show my local time on my video**.
 2. The app calls `runRenderingContext({ view: "camera" })`. Zoom creates a virtual camera and loads
    this same web app in the `inCamera` running context.
 3. In that context the app draws the user's real camera full-frame (`drawParticipant`) and composites
@@ -106,8 +107,8 @@ created it**. In a meeting hosted by another account the Apps panel shows only *
 6. Install it: click **Add** on the Marketplace page, or open `https://<your-domain>/auth/install`.
    After consent the server exchanges the code and deep-links you back into the Zoom client.
 
-Then join a meeting, open **Apps** in the toolbar, pick *Timezone Clock*, and click
-**Show my local time on my video**.
+Then join a meeting, open **Apps** in the toolbar and pick *Timezone Clock*: the clock starts on its
+own (or click **Show my local time on my video** if *Show the clock automatically* is off).
 
 ## Deploy (Cloudflare Workers)
 

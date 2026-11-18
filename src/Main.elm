@@ -205,16 +205,33 @@ initPage flags =
                         _ ->
                             -- e.g. inMainClient: opened outside a meeting
                             OutsideMeeting
+
+                status =
+                    initialStatus mode flags.zoom
+
+                -- Start the overlay as soon as the app opens in a meeting (including when Zoom
+                -- auto-opens it), if the user wants that and the client has the APIs we need.
+                autoStart =
+                    flags.settings.autoStart && mode == InMeeting && status == Nothing
             in
             ( model
                 (Sidebar
                     { mode = mode
-                    , overlay = Stopped
-                    , status = initialStatus mode flags.zoom
+                    , overlay =
+                        if autoStart then
+                            Starting
+
+                        else
+                            Stopped
+                    , status = status
                     , footer = footerText flags.zoom
                     }
                 )
-            , Cmd.none
+            , if autoStart then
+                startOverlay ()
+
+              else
+                Cmd.none
             )
 
 
@@ -256,6 +273,7 @@ type Msg
     | ChangedSize String
     | ToggledSeconds Bool
     | ToggledMirror Bool
+    | ToggledAutoStart Bool
     | ClickedStart
     | ClickedStop
     | GotOverlayResult Decode.Value
@@ -290,6 +308,9 @@ update msg model =
 
         ( ToggledMirror on, Sidebar state ) ->
             editSettings (\settings -> { settings | mirror = on }) state model
+
+        ( ToggledAutoStart on, Sidebar state ) ->
+            editSettings (\settings -> { settings | autoStart = on }) state model
 
         ( ClickedStart, Sidebar state ) ->
             case state.mode of
@@ -475,6 +496,7 @@ viewSidebar model state =
         , section [ class "card" ]
             [ h2 [] [ text "Overlay" ]
             , viewOverlayButton state
+            , checkboxField "Show the clock automatically when I open the app in a meeting" ToggledAutoStart model.settings.autoStart
             , p [ class "hint" ] [ text "Each participant runs this app once; their own clock is then part of their video stream and visible to everyone, with no extra setup." ]
             , p [ class "hint" ]
                 [ text "Your self-view may flip when the clock starts; others see you normally. Tick "

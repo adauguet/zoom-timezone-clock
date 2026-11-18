@@ -35,6 +35,7 @@ type alias Settings =
     , size : Size
     , seconds : Bool
     , mirror : Bool
+    , autoStart : Bool
     }
 
 
@@ -73,6 +74,7 @@ default =
     , size = Medium
     , seconds = False
     , mirror = False
+    , autoStart = True
     }
 
 
@@ -85,13 +87,14 @@ is not an object yields the defaults.
 -}
 decoder : Decoder Settings
 decoder =
-    Decode.map6 Settings
+    Decode.map7 Settings
         (fieldOr "position" (enum positionFromString) default.position)
         (fieldOr "hour12" (enum hourFormatFromString) default.hourFormat)
         (fieldOr "label" (enum labelFromString) default.label)
         (fieldOr "size" (enum sizeFromString) default.size)
         (fieldOr "seconds" Decode.bool default.seconds)
         (fieldOr "mirror" Decode.bool default.mirror)
+        (fieldOr "autoStart" Decode.bool default.autoStart)
 
 
 encode : Settings -> Encode.Value
@@ -103,6 +106,7 @@ encode settings =
         , ( "size", Encode.string (sizeToString settings.size) )
         , ( "seconds", Encode.bool settings.seconds )
         , ( "mirror", Encode.bool settings.mirror )
+        , ( "autoStart", Encode.bool settings.autoStart )
         ]
 
 

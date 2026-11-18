@@ -26,7 +26,7 @@ suite =
             \_ -> decode "\"oops\"" |> Expect.equal (Ok Settings.default)
         , test "reads the stored JSON format" <|
             \_ ->
-                decode """{"position":"bottom-left","hour12":"true","label":"city-offset","size":"l","seconds":true,"mirror":true}"""
+                decode """{"position":"bottom-left","hour12":"true","label":"city-offset","size":"l","seconds":true,"mirror":true,"autoStart":false}"""
                     |> Expect.equal
                         (Ok
                             { position = BottomLeft
@@ -35,6 +35,7 @@ suite =
                             , size = Large
                             , seconds = True
                             , mirror = True
+                            , autoStart = False
                             }
                         )
         , test "invalid or missing fields fall back to their defaults, one by one" <|
@@ -45,7 +46,7 @@ suite =
             \_ ->
                 let
                     settings =
-                        { position = TopLeft, hourFormat = TwentyFourHour, label = NoLabel, size = Small, seconds = True, mirror = False }
+                        { position = TopLeft, hourFormat = TwentyFourHour, label = NoLabel, size = Small, seconds = True, mirror = False, autoStart = False }
                 in
                 settings
                     |> Settings.encode
