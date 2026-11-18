@@ -22,17 +22,24 @@ _Last updated: 2026-11-18_
   Public pages: `/docs`, `/support`, `/privacy`, `/terms`, `/legal`.
 - **`main` branch:** the frontend has been **rewritten in Elm** (commit `3b311fb`). It passes all
   tests (30 elm-test + 4 node) and was checked in a browser (both views, settings, persistence,
-  no console or CSP errors), but it has **not been tested inside a Zoom meeting and is not deployed**.
+  no console or CSP errors), and on 2026-11-18 it **passed an in-meeting test** (see below). It is **not deployed** yet.
 
 > Do not run `npm run deploy` until the Elm version has passed the in-meeting test below. Deploying
 > would replace the version Zoom is reviewing.
 
+## Elm in-meeting test (2026-11-18)
+
+Run through a quick tunnel with a separate dev app, *Timezone Clock (dev)*, on the personal account
+(its credentials are in `.env`). Passed: install from the Marketplace **Local Test** page, panel loads,
+**Show my local time**, live changes to position, format, label, size and seconds (seconds start
+counting immediately), **Mirror my video** on and off, **Hide the clock**.
+Skipped: what a second participant sees. Still untested: starting the overlay as a non-host.
+
 ## Next steps
 
 1. **Wait for Zoom's review.** Answer any reviewer feedback (it arrives by email).
-2. **Test the Elm frontend in a real meeting** once the Development settings can be edited again
-   (or, to avoid waiting, create a separate test app such as *Timezone Clock (dev)* with its own
-   Development credentials):
+2. **Test the Elm frontend in a real meeting.** Done on 2026-11-18 (see above). To repeat it, use
+   the *Timezone Clock (dev)* app, never the real app (Zoom rejects tunnel URLs there):
    1. `cloudflared tunnel --url http://localhost:3001` → note the `trycloudflare.com` URL.
    2. Set `PUBLIC_URL` in `.env` to that URL (plus the Development credentials of the app you use).
    3. In the Marketplace **Development** side, set the Home URL, OAuth Redirect URL
