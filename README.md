@@ -132,6 +132,30 @@ The domain is registered with and served by Cloudflare, and is verified in the M
 (*Verify Domains*) with a DNS TXT record. A `workers.dev` subdomain can't be verified, because Zoom checks
 the registrable domain, which belongs to Cloudflare.
 
+### Install counts
+
+The Worker counts each visit to `/auth/callback` as an anonymous event in Workers Analytics Engine
+(dataset `timezone_clock_events`; see `worker/stats.js`). A data point holds only the event name and its time.
+
+| Event | Meaning |
+|---|---|
+| `install` | The code exchange succeeded |
+| `install_denied` | The user declined on Zoom's consent screen |
+| `install_failed` | The code exchange failed (reused or expired code, Zoom down) |
+| `install_no_code` | The callback was opened without a code (includes bots and stray visits) |
+| `deeplink_failed` | Installed, but the redirect into the Zoom client failed (also counted as `install`) |
+
+A user who installs twice counts twice, and Analytics Engine keeps data for about three months.
+
+To read the counts, create a Cloudflare API token with the *Account Analytics: Read* permission, then:
+
+```bash
+curl "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/analytics_engine/sql" \
+  -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+  -d "SELECT toStartOfDay(timestamp) AS day, blob1 AS event, SUM(_sample_interval) AS count
+      FROM timezone_clock_events GROUP BY day, event ORDER BY day"
+```
+
 ## Project layout
 
 ```
@@ -140,6 +164,7 @@ worker/
   index.js             Worker entry: routing, static assets
   securityHeaders.js   OWASP headers Zoom requires (CSP, HSTS, nosniff, referrer policy)
   oauth.js             /auth/install and /auth/callback (code exchange + deep link back to Zoom)
+  stats.js             Anonymous event counter (Workers Analytics Engine)
 elm.json               Elm project (application) and test dependencies
 src/                   Elm frontend
   Main.elm             Sidebar panel and camera overlay: model, update, view, ports

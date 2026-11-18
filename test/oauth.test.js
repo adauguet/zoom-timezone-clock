@@ -98,3 +98,49 @@ test("only Zoom URLs count as deep links", () => {
   assert.ok(!isZoomUrl("javascript:alert(1)"));
   assert.ok(!isZoomUrl("not a url"));
 });
+
+// Stands in for the Workers Analytics Engine binding.
+function fakeEvents() {
+  const points = [];
+  return { points, writeDataPoint: (point) => points.push(point) };
+}
+
+function callbackWith(extraEnv, query) {
+  return handleCallback(new Request(`${publicUrl}/auth/callback${query}`), { ...env, ...extraEnv }, publicUrl);
+}
+
+test("a successful install is counted once, with no user data", async () => {
+  fakeZoom();
+  const EVENTS = fakeEvents();
+  await callbackWith({ EVENTS }, "?code=abc&state=from-zoom");
+  assert.deepEqual(EVENTS.points, [{ indexes: ["install"], blobs: ["install"], doubles: [1] }]);
+});
+
+const names = (EVENTS) => EVENTS.points.map((point) => point.blobs[0]);
+
+test("failed, denied and empty callbacks are counted under their own names", async () => {
+  const EVENTS = fakeEvents();
+  fakeZoom({ tokenStatus: 400 });
+  await callbackWith({ EVENTS }, "?code=used-already");
+  await callbackWith({ EVENTS }, "?error=access_denied");
+  await callbackWith({ EVENTS }, "");
+  assert.deepEqual(names(EVENTS), ["install_failed", "install_denied", "install_no_code"]);
+});
+
+test("a deep link failure after a successful exchange still counts the install", async () => {
+  const EVENTS = fakeEvents();
+  fakeZoom({ deeplink: "https://evil.example/" });
+  await callbackWith({ EVENTS }, "?code=abc");
+  assert.deepEqual(names(EVENTS), ["install", "deeplink_failed"]);
+});
+
+test("a counting failure does not break the install", async () => {
+  fakeZoom();
+  const EVENTS = {
+    writeDataPoint() {
+      throw new Error("analytics down");
+    },
+  };
+  const res = await callbackWith({ EVENTS }, "?code=abc");
+  assert.equal(res.status, 302);
+});

@@ -17,5 +17,7 @@
     "binding": "ASSETS",
     "run_worker_first": true
   },
+  // Anonymous install counter (worker/stats.js).
+  "analytics_engine_datasets": [{ "binding": "EVENTS", "dataset": "timezone_clock_events" }],
   "observability": { "enabled": true }
 }

@@ -1,3 +1,5 @@
+import { countEvent } from "./stats.js";
+
 const ZOOM_AUTHORIZE_URL = "https://zoom.us/oauth/authorize";
 const ZOOM_TOKEN_URL = "https://zoom.us/oauth/token";
 const ZOOM_DEEPLINK_URL = "https://api.zoom.us/v2/zoomapp/deeplink";
@@ -28,18 +30,35 @@ export async function handleCallback(request, env, publicUrl) {
   const code = params.get("code");
 
   // The user clicked "Deny" (or Zoom reported another error). Never echo Zoom's error text.
-  if (params.has("error")) return page(400, PAGES.cancelled);
-  if (!code) return page(400, PAGES.missingCode);
+  if (params.has("error")) {
+    countEvent(env, "install_denied");
+    return page(400, PAGES.cancelled);
+  }
+  if (!code) {
+    countEvent(env, "install_no_code");
+    return page(400, PAGES.missingCode);
+  }
+
+  // The app is installed as soon as the user clicks "Allow", so a failure below (a refreshed
+  // page reusing the code, an expired code, Zoom being down) only loses the redirect.
+  let token;
+  try {
+    token = await exchangeCode(code, `${publicUrl}/auth/callback`, env);
+  } catch (err) {
+    console.error("OAuth code exchange failed:", err);
+    countEvent(env, "install_failed");
+    return page(200, PAGES.installed);
+  }
+  // Zoom accepts a code once, so a successful exchange is one install (or re-authorization).
+  countEvent(env, "install");
 
   try {
-    const token = await exchangeCode(code, `${publicUrl}/auth/callback`, env);
     const deeplink = await getDeeplink(token.access_token);
     if (!isZoomUrl(deeplink)) throw new Error(`unexpected deeplink: ${deeplink}`);
     return new Response(null, { status: 302, headers: { Location: deeplink } });
   } catch (err) {
-    // The app is installed as soon as the user clicks "Allow", so a failure here (a refreshed
-    // page reusing the code, an expired code, Zoom being down) only loses the redirect.
-    console.error("OAuth callback failed:", err);
+    console.error("Deep link failed:", err);
+    countEvent(env, "deeplink_failed");
     return page(200, PAGES.installed);
   }
 }

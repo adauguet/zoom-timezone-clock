@@ -18,6 +18,13 @@ _Last updated: 2026-11-18_
   stores no token), shows fixed info pages on errors, and only redirects to Zoom deep links.
   `SESSION_SECRET` is gone, including from Cloudflare. A Marketplace remove-and-re-add was tested and works.
   This was a server-only change (same scopes, URLs and capabilities), so it needed no new submission.
+- **Install counter (built 2026-11-18, not deployed):** `/auth/callback` counts each outcome
+  (installed, denied, failed, no code, deep link failed) as an anonymous event in Workers Analytics
+  Engine (README, "Install counts"). The privacy
+  page was reworded for it (it used to say "no analytics", and still mentioned the removed state
+  cookie). Planned second step, after Zoom's approval: count uninstalls from Zoom's
+  `app_deauthorized` event, which needs an endpoint URL registered in the Marketplace settings and
+  so an update submission.
 - **Pre-Elm JavaScript frontend:** retired from production. Its last deployed state is the tag
   `deployed-2026-11-18b` (with a fix for seconds not ticking until the next minute, a bug the Elm
   version never had). To roll back, check out that tag in a git worktree and run `npm run deploy` there.

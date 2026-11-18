@@ -12,7 +12,7 @@ svg text{font-family:inherit}
   <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0e72ed"/></marker>
 </defs>
 <text x="40" y="52" class="t">Timezone Clock: architecture and data flows</text>
-<text x="40" y="80" class="st">Zoom App (Layers API, Camera Mode). No database, no stored tokens, no third-party services besides Zoom and the Cloudflare host.</text>
+<text x="40" y="80" class="st">Zoom App (Layers API, Camera Mode). No user database, no stored tokens, no third-party services besides Zoom and the Cloudflare host.</text>
 
 <!-- Zoom desktop client -->
 <rect x="40" y="120" width="700" height="600" rx="16" fill="#f3f6fb" stroke="#9db7dd" stroke-width="2"/>
@@ -57,7 +57,7 @@ svg text{font-family:inherit}
 <!-- Worker -->
 <rect x="900" y="120" width="660" height="330" rx="16" fill="#fff7ee" stroke="#f0b37a" stroke-width="2"/>
 <text x="924" y="156" class="bt">Cloudflare Worker (timezoneclock.app)</text>
-<text x="924" y="178" class="bs">Stateless JavaScript on Cloudflare Workers. No database, no KV, no cookies.</text>
+<text x="924" y="178" class="bs">Stateless JavaScript on Cloudflare Workers. No user database, no KV, no cookies.</text>
 <text x="924" y="214" class="bs">• Static assets: public/ (HTML, CSS, compiled Elm, ES modules, Zoom SDK bundle)</text>
 <text x="924" y="238" class="bs">• OWASP headers on every response: HSTS, CSP, X-Content-Type-Options, Referrer-Policy</text>
 <text x="924" y="262" class="bs">• GET /auth/install: redirect to Zoom's consent screen</text>
@@ -65,7 +65,7 @@ svg text{font-family:inherit}
 <text x="924" y="310" class="bs">• GET /healthz, /privacy, /terms, /support, /docs, /legal</text>
 <text x="924" y="344" class="bs">Secrets (Workers secrets): ZOOM_CLIENT_ID, ZOOM_CLIENT_SECRET</text>
 <text x="924" y="368" class="bs">Access token is used once for the deep link, then discarded (never stored or logged).</text>
-<text x="924" y="402" class="bs">Logs: Cloudflare request/error logs only (no personal data written by the app).</text>
+<text x="924" y="402" class="bs">Logs: Cloudflare request/error logs, plus an anonymous install counter (event name and time only).</text>
 
 <!-- Zoom cloud -->
 <rect x="900" y="510" width="660" height="210" rx="16" fill="#f3f6fb" stroke="#9db7dd" stroke-width="2"/>
