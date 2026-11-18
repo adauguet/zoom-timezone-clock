@@ -78,4 +78,7 @@ Skipped: what a second participant sees. Still untested: starting the overlay as
   workaround. `setVideoMirrorEffect` was considered and rejected (it changes the user's Zoom
   preference, can prompt for permissions, and Camera Mode resets it).
 - Ideas parked for later: paid plans (needs entitlement checks, stored data, updated terms and
-  privacy policy, Stripe via Zoom), a favicon, minifying `elm.js`.
+  privacy policy, Stripe via Zoom), a favicon, minifying `elm.js`, hiding the sidebar after an
+  automatic start with `zoomSdk.sendAppToBackground()` (new capability, so a Marketplace update
+  submission after approval; try it on the dev app first, and only hide when the clock started
+  automatically, not when the user opened the app to change settings).
