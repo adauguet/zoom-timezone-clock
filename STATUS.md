@@ -8,24 +8,19 @@ _Last updated: 2026-11-18_
   Zoom account, published as a trader (EU). While it is in review, Zoom locks the app's configuration,
   including the Development URLs.
 - **Production:** <https://timezoneclock.app> (Cloudflare Worker, custom domain verified in Zoom).
-  It serves the **pre-Elm JavaScript frontend**, which is the version under review, plus the OAuth fix
-  and the seconds fix below (tag `deployed-2026-11-18b`, commit `06a5dd4`, Worker version `b42eaeef`).
+  Since 2026-11-18 it serves the **Elm frontend** from `main` (tag `deployed-2026-11-18c`, Worker
+  version `8d2d6d4e`). It was deployed while Zoom's review was still open, so the reviewers now see
+  the Elm version instead of the JavaScript one that was submitted. Both request the same nine SDK
+  capabilities and offer the same features.
+  Public pages: `/docs`, `/support`, `/privacy`, `/terms`, `/legal`.
 - **OAuth fix (deployed 2026-11-18):** installs started from the Marketplace no longer end on
   "Invalid OAuth state". The callback no longer requires an OAuth state (it creates no session and
   stores no token), shows fixed info pages on errors, and only redirects to Zoom deep links.
   `SESSION_SECRET` is gone, including from Cloudflare. A Marketplace remove-and-re-add was tested and works.
   This was a server-only change (same scopes, URLs and capabilities), so it needed no new submission.
-- **Seconds fix (deployed 2026-11-18):** turning *Show seconds* on left the clock frozen until the next
-  round minute, because the ticker kept its old wake-up. It now reschedules when settings change.
-  This fix exists only on the pre-Elm line (the tag above); the Elm version always ticks every second
-  and never had the bug. Tested with a unit test, not yet in a meeting.
-  Public pages: `/docs`, `/support`, `/privacy`, `/terms`, `/legal`.
-- **`main` branch:** the frontend has been **rewritten in Elm** (commit `3b311fb`). It passes all
-  tests (30 elm-test + 4 node) and was checked in a browser (both views, settings, persistence,
-  no console or CSP errors), and on 2026-11-18 it **passed an in-meeting test** (see below). It is **not deployed** yet.
-
-> Do not run `npm run deploy` until the Elm version has passed the in-meeting test below. Deploying
-> would replace the version Zoom is reviewing.
+- **Pre-Elm JavaScript frontend:** retired from production. Its last deployed state is the tag
+  `deployed-2026-11-18b` (with a fix for seconds not ticking until the next minute, a bug the Elm
+  version never had). To roll back, check out that tag in a git worktree and run `npm run deploy` there.
 
 ## Elm in-meeting test (2026-11-18)
 
@@ -49,13 +44,10 @@ Skipped: what a second participant sees. Still untested: starting the overlay as
       settings changes (position, format, label, size, seconds) update the overlay live;
       **Mirror my video** redraws the camera; **Hide the clock** stops it; a second participant sees
       the clock unmirrored.
-3. **Deploy the Elm version** (`npm run deploy`) once the test passes and the review is settled.
-   If the app is already published by then, a deployed frontend change goes live for all users
-   immediately, since Zoom loads the app from the Home URL. No new submission is needed: the Elm
-   version requests the same nine SDK capabilities. Adding scopes, capabilities or features, or
-   changing the URLs or listing, would need one (Zoom's "Updating an App" guide). Also update the
-   Zoom-client part of `docs/review/architecture.html` (it still lists the pre-Elm files), then
-   re-render the PNG with headless Chrome at 1600×1120.
+3. **Deploy the Elm version.** Done on 2026-11-18. Later frontend deploys go live for all users
+   immediately, since Zoom loads the app from the Home URL. They need no new submission unless they
+   add scopes, capabilities or features, or change the URLs or listing (Zoom's "Updating an App"
+   guide). To re-render the architecture PNG after editing its HTML, use headless Chrome at 1600×1120.
 4. **Still untested in any version:** *starting* the overlay as a non-host (`drawParticipant` is
    documented as host/co-host only). This needs a second user on the app owner's account, or the
    published app.

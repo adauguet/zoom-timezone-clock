@@ -22,7 +22,7 @@ svg text{font-family:inherit}
 <rect x="70" y="200" width="280" height="230" rx="12" fill="#fff" stroke="#c9d3e3"/>
 <text x="88" y="230" class="bt">Sidebar webview</text>
 <text x="88" y="252" class="bs">Running context: inMeeting</text>
-<text x="88" y="280" class="bs">index.html, app.js, sidebar.js</text>
+<text x="88" y="280" class="bs">index.html, elm.js (Elm UI), app.js</text>
 <text x="88" y="302" class="bs">Settings UI + live preview</text>
 <text x="88" y="324" class="bs">Start / stop the overlay:</text>
 <text x="88" y="344" class="bs">runRenderingContext({view:"camera"})</text>
@@ -33,7 +33,7 @@ svg text{font-family:inherit}
 <rect x="440" y="200" width="270" height="230" rx="12" fill="#fff" stroke="#c9d3e3"/>
 <text x="456" y="230" class="bt">Camera webview</text>
 <text x="456" y="252" class="bs">Running context: inCamera</text>
-<text x="456" y="280" class="bs">index.html, app.js, camera.js, clock.js</text>
+<text x="456" y="280" class="bs">index.html, elm.js, app.js</text>
 <text x="456" y="302" class="bs">getUserContext() → participantUUID</text>
 <text x="456" y="324" class="bs">drawParticipant(own camera, z=1)</text>
 <text x="456" y="346" class="bs">drawWebView(transparent clock, z=2)</text>
@@ -58,7 +58,7 @@ svg text{font-family:inherit}
 <rect x="900" y="120" width="660" height="330" rx="16" fill="#fff7ee" stroke="#f0b37a" stroke-width="2"/>
 <text x="924" y="156" class="bt">Cloudflare Worker (timezoneclock.app)</text>
 <text x="924" y="178" class="bs">Stateless JavaScript on Cloudflare Workers. No database, no KV, no cookies.</text>
-<text x="924" y="214" class="bs">• Static assets: public/ (HTML, CSS, ES modules, Zoom SDK bundle)</text>
+<text x="924" y="214" class="bs">• Static assets: public/ (HTML, CSS, compiled Elm, ES modules, Zoom SDK bundle)</text>
 <text x="924" y="238" class="bs">• OWASP headers on every response: HSTS, CSP, X-Content-Type-Options, Referrer-Policy</text>
 <text x="924" y="262" class="bs">• GET /auth/install: redirect to Zoom's consent screen</text>
 <text x="924" y="286" class="bs">• GET /auth/callback: exchange code, fetch deep link, redirect (Zoom URLs only)</text>
