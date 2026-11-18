@@ -117,7 +117,6 @@ Production runs on Cloudflare Workers, configured in `wrangler.jsonc`:
 npx wrangler login
 npx wrangler secret put ZOOM_CLIENT_ID          # Production credentials from the Marketplace
 npx wrangler secret put ZOOM_CLIENT_SECRET
-openssl rand -hex 32 | npx wrangler secret put SESSION_SECRET
 npm run deploy
 curl https://timezoneclock.app/healthz          # {"ok":true}
 ```
