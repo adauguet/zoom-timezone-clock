@@ -57,13 +57,13 @@ svg text{font-family:inherit}
 <!-- Worker -->
 <rect x="900" y="120" width="660" height="330" rx="16" fill="#fff7ee" stroke="#f0b37a" stroke-width="2"/>
 <text x="924" y="156" class="bt">Cloudflare Worker (timezoneclock.app)</text>
-<text x="924" y="178" class="bs">Stateless JavaScript on Cloudflare Workers. No database, no KV, no cookies beyond OAuth state.</text>
+<text x="924" y="178" class="bs">Stateless JavaScript on Cloudflare Workers. No database, no KV, no cookies.</text>
 <text x="924" y="214" class="bs">• Static assets: public/ (HTML, CSS, ES modules, Zoom SDK bundle)</text>
 <text x="924" y="238" class="bs">• OWASP headers on every response: HSTS, CSP, X-Content-Type-Options, Referrer-Policy</text>
-<text x="924" y="262" class="bs">• GET /auth/install: signed state cookie (HMAC-SHA256, 10 min) → redirect to Zoom</text>
-<text x="924" y="286" class="bs">• GET /auth/callback: verify state, exchange code, fetch deep link, redirect</text>
+<text x="924" y="262" class="bs">• GET /auth/install: redirect to Zoom's consent screen</text>
+<text x="924" y="286" class="bs">• GET /auth/callback: exchange code, fetch deep link, redirect (Zoom URLs only)</text>
 <text x="924" y="310" class="bs">• GET /healthz, /privacy, /terms, /support, /docs, /legal</text>
-<text x="924" y="344" class="bs">Secrets (Workers secrets): ZOOM_CLIENT_ID, ZOOM_CLIENT_SECRET, SESSION_SECRET</text>
+<text x="924" y="344" class="bs">Secrets (Workers secrets): ZOOM_CLIENT_ID, ZOOM_CLIENT_SECRET</text>
 <text x="924" y="368" class="bs">Access token is used once for the deep link, then discarded (never stored or logged).</text>
 <text x="924" y="402" class="bs">Logs: Cloudflare request/error logs only (no personal data written by the app).</text>
 
@@ -88,11 +88,11 @@ svg text{font-family:inherit}
 <text x="64" y="796" class="bt">Flow 1: Install (once per user)</text>
 <g class="bs">
 <circle cx="76" cy="826" r="12" fill="#0e72ed"/><text x="71" y="830" class="n">1</text>
-<text x="98" y="831" class="bs">User clicks Add on the Marketplace (or opens /auth/install). Worker sets a signed state cookie and redirects to zoom.us/oauth/authorize.</text>
+<text x="98" y="831" class="bs">User clicks Add on the Marketplace, or opens /auth/install, which redirects to zoom.us/oauth/authorize.</text>
 <circle cx="76" cy="856" r="12" fill="#0e72ed"/><text x="71" y="860" class="n">2</text>
-<text x="98" y="861" class="bs">User consents. Zoom redirects to /auth/callback?code&amp;state. Worker verifies state against the cookie (timing-safe HMAC compare).</text>
+<text x="98" y="861" class="bs">User consents. Zoom redirects to /auth/callback?code. No session or cookie is created, so the callback does not need an OAuth state.</text>
 <circle cx="76" cy="886" r="12" fill="#0e72ed"/><text x="71" y="890" class="n">3</text>
-<text x="98" y="891" class="bs">Worker exchanges the code at zoom.us/oauth/token, calls /v2/zoomapp/deeplink once, discards the token, and redirects the browser to the deep link.</text>
+<text x="98" y="891" class="bs">Worker exchanges the code at zoom.us/oauth/token, calls /v2/zoomapp/deeplink once, discards the token, and redirects to the deep link (zoommtg:, zoomus: or *.zoom.us only). Errors show a fixed info page.</text>
 
 <text x="64" y="940" class="bt">Flow 2: In a meeting</text>
 <circle cx="76" cy="970" r="12" fill="#0e72ed"/><text x="71" y="974" class="n">4</text>

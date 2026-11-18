@@ -12,7 +12,7 @@ export default {
     let response;
     switch (url.pathname) {
       case "/auth/install":
-        response = await handleInstall(env, publicUrl);
+        response = handleInstall(env, publicUrl);
         break;
       case "/auth/callback":
         response = await handleCallback(request, env, publicUrl);

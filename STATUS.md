@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-10-16_
+_Last updated: 2026-11-18_
 
 ## Where things stand
 
@@ -8,7 +8,13 @@ _Last updated: 2026-10-16_
   Zoom account, published as a trader (EU). While it is in review, Zoom locks the app's configuration,
   including the Development URLs.
 - **Production:** <https://timezoneclock.app> (Cloudflare Worker, custom domain verified in Zoom).
-  It serves the **pre-Elm JavaScript frontend**, which is the version under review.
+  It serves the **pre-Elm JavaScript frontend**, which is the version under review, plus the OAuth fix
+  below (tag `deployed-2026-11-18`, commit `b4d482b`, Worker version `a33a8a94`).
+- **OAuth fix (deployed 2026-11-18):** installs started from the Marketplace no longer end on
+  "Invalid OAuth state". The callback no longer requires an OAuth state (it creates no session and
+  stores no token), shows fixed info pages on errors, and only redirects to Zoom deep links.
+  `SESSION_SECRET` is gone, including from Cloudflare. A Marketplace remove-and-re-add was tested and works.
+  This was a server-only change (same scopes, URLs and capabilities), so it needed no new submission.
   Public pages: `/docs`, `/support`, `/privacy`, `/terms`, `/legal`.
 - **`main` branch:** the frontend has been **rewritten in Elm** (commit `3b311fb`). It passes all
   tests (30 elm-test + 4 node) and was checked in a browser (both views, settings, persistence,
@@ -34,8 +40,11 @@ _Last updated: 2026-10-16_
       the clock unmirrored.
 3. **Deploy the Elm version** (`npm run deploy`) once the test passes and the review is settled.
    If the app is already published by then, a deployed frontend change goes live for all users
-   immediately, since Zoom loads the app from the Home URL. Changing the APIs, scopes or URLs
-   would need a new submission; check Zoom's app update guidelines for anything else.
+   immediately, since Zoom loads the app from the Home URL. No new submission is needed: the Elm
+   version requests the same nine SDK capabilities. Adding scopes, capabilities or features, or
+   changing the URLs or listing, would need one (Zoom's "Updating an App" guide). Also update the
+   Zoom-client part of `docs/review/architecture.html` (it still lists the pre-Elm files), then
+   re-render the PNG with headless Chrome at 1600×1120.
 4. **Still untested in any version:** *starting* the overlay as a non-host (`drawParticipant` is
    documented as host/co-host only). This needs a second user on the app owner's account, or the
    published app.
@@ -48,5 +57,9 @@ _Last updated: 2026-10-16_
   (`smallest-ensures-beside-allen.trycloudflare.com`); a new tunnel gives a new URL each time.
 - Production secrets live in Cloudflare (`npx wrangler secret list`), not in the repo.
 - Unpublished Zoom apps only run in meetings hosted by the account that created them.
+- The self-view loses its usual mirroring when the clock starts: Camera Mode shows you the same
+  composited stream everyone receives. This can't be fixed per viewer; *Mirror my video* is the
+  workaround. `setVideoMirrorEffect` was considered and rejected (it changes the user's Zoom
+  preference, can prompt for permissions, and Camera Mode resets it).
 - Ideas parked for later: paid plans (needs entitlement checks, stored data, updated terms and
   privacy policy, Stripe via Zoom), a favicon, minifying `elm.js`.

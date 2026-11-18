@@ -1,4 +1,4 @@
-// Cloudflare Workers config. Secrets (ZOOM_CLIENT_ID, ZOOM_CLIENT_SECRET, SESSION_SECRET)
+// Cloudflare Workers config. Secrets (ZOOM_CLIENT_ID, ZOOM_CLIENT_SECRET)
 // are set with `npx wrangler secret put <NAME>`, never in this file.
 // PUBLIC_URL pins the OAuth redirect to the custom domain (falls back to the request origin).
 {
