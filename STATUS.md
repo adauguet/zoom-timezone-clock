@@ -9,12 +9,16 @@ _Last updated: 2026-11-18_
   including the Development URLs.
 - **Production:** <https://timezoneclock.app> (Cloudflare Worker, custom domain verified in Zoom).
   It serves the **pre-Elm JavaScript frontend**, which is the version under review, plus the OAuth fix
-  below (tag `deployed-2026-11-18`, commit `b4d482b`, Worker version `a33a8a94`).
+  and the seconds fix below (tag `deployed-2026-11-18b`, commit `06a5dd4`, Worker version `b42eaeef`).
 - **OAuth fix (deployed 2026-11-18):** installs started from the Marketplace no longer end on
   "Invalid OAuth state". The callback no longer requires an OAuth state (it creates no session and
   stores no token), shows fixed info pages on errors, and only redirects to Zoom deep links.
   `SESSION_SECRET` is gone, including from Cloudflare. A Marketplace remove-and-re-add was tested and works.
   This was a server-only change (same scopes, URLs and capabilities), so it needed no new submission.
+- **Seconds fix (deployed 2026-11-18):** turning *Show seconds* on left the clock frozen until the next
+  round minute, because the ticker kept its old wake-up. It now reschedules when settings change.
+  This fix exists only on the pre-Elm line (the tag above); the Elm version always ticks every second
+  and never had the bug. Tested with a unit test, not yet in a meeting.
   Public pages: `/docs`, `/support`, `/privacy`, `/terms`, `/legal`.
 - **`main` branch:** the frontend has been **rewritten in Elm** (commit `3b311fb`). It passes all
   tests (30 elm-test + 4 node) and was checked in a browser (both views, settings, persistence,
