@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-11-18_
+_Last updated: 2026-11-23_
 
 ## Where things stand
 
@@ -29,6 +29,10 @@ _Last updated: 2026-11-18_
   with no click. A *Show the clock automatically* setting (on by default) turns this off. Tested
   live through a quick tunnel with the dev app before deploying. Frontend-only change (same
   capabilities, scopes and URLs), so it needs no new submission.
+- **Wait for the camera (deployed 2026-11-23, tag `deployed-2026-11-23`, Worker version `cd1d15f9`):**
+  auto-start failed with "Could not start the overlay: Video is not sending" when Zoom auto-opened
+  the app before the camera was on. The sidebar now shows "Waiting for your video" and retries every
+  2 s until it is (with a *Stop waiting* button). Frontend-only. **Not yet tested in a live meeting.**
 - **Pre-Elm JavaScript frontend:** retired from production. Its last deployed state is the tag
   `deployed-2026-11-18b` (with a fix for seconds not ticking until the next minute, a bug the Elm
   version never had). To roll back, check out that tag in a git worktree and run `npm run deploy` there.
