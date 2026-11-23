@@ -21,6 +21,7 @@ import Html.Events exposing (onCheck, onClick, onInput)
 import Json.Decode as Decode exposing (Decoder)
 import Json.Encode as Encode
 import Settings exposing (Settings)
+import Time
 
 
 
@@ -103,6 +104,20 @@ type Overlay
     | Starting
     | Running
     | Stopping
+    | WaitingForVideo { retrying : Bool }
+
+
+{-| Camera Mode needs the participant's video to be sending. Right after joining (e.g. when Zoom
+auto-opens the app) it usually isn't yet, so we retry this often until it is.
+-}
+videoRetryIntervalMs : Float
+videoRetryIntervalMs =
+    2000
+
+
+waitingForVideoStatus : Status
+waitingForVideoStatus =
+    Status Warning "Waiting for your video: the clock appears as soon as your camera is on."
 
 
 type alias Status =
@@ -276,6 +291,8 @@ type Msg
     | ToggledAutoStart Bool
     | ClickedStart
     | ClickedStop
+    | ClickedStopWaiting
+    | RetryStart
     | GotOverlayResult Decode.Value
     | ReceivedSettings Decode.Value
 
@@ -324,6 +341,21 @@ update msg model =
 
         ( ClickedStop, Sidebar state ) ->
             ( { model | page = Sidebar { state | overlay = Stopping } }, stopOverlay () )
+
+        ( ClickedStopWaiting, Sidebar state ) ->
+            ( { model | page = Sidebar { state | overlay = Stopped, status = Nothing } }, Cmd.none )
+
+        ( RetryStart, Sidebar state ) ->
+            case state.overlay of
+                WaitingForVideo { retrying } ->
+                    if retrying then
+                        ( model, Cmd.none )
+
+                    else
+                        ( { model | page = Sidebar { state | overlay = WaitingForVideo { retrying = True } } }, startOverlay () )
+
+                _ ->
+                    ( model, Cmd.none )
 
         ( GotOverlayResult value, Sidebar state ) ->
             case Decode.decodeValue overlayResultDecoder value of
@@ -400,7 +432,17 @@ applyOverlayResult result state =
             { state | overlay = Running, status = Just (Status Success "Your local time is now shown on your video for everyone in the meeting.") }
 
         ( "start", Just error ) ->
-            { state | overlay = Stopped, status = Just (Status Failure ("Could not start the overlay: " ++ error)) }
+            case state.overlay of
+                Stopped ->
+                    -- The user stopped waiting while a retry was in flight.
+                    state
+
+                _ ->
+                    if isVideoNotSending error then
+                        { state | overlay = WaitingForVideo { retrying = False }, status = Just waitingForVideoStatus }
+
+                    else
+                        { state | overlay = Stopped, status = Just (Status Failure ("Could not start the overlay: " ++ error)) }
 
         ( "stop", Nothing ) ->
             { state | overlay = Stopped, status = Just (Status Success "Clock removed from your video.") }
@@ -415,6 +457,13 @@ applyOverlayResult result state =
             state
 
 
+{-| Zoom's runRenderingContext error when the participant's camera is off or not started yet.
+-}
+isVideoNotSending : String -> Bool
+isVideoNotSending error =
+    String.contains "video is not sending" (String.toLower error)
+
+
 
 -- SUBSCRIPTIONS
 
@@ -424,8 +473,20 @@ subscriptions model =
     Sub.batch
         [ clockTick Ticked
         , case model.page of
-            Sidebar _ ->
-                overlayResult GotOverlayResult
+            Sidebar state ->
+                case state.overlay of
+                    WaitingForVideo { retrying } ->
+                        Sub.batch
+                            [ overlayResult GotOverlayResult
+                            , if retrying then
+                                Sub.none
+
+                              else
+                                Time.every videoRetryIntervalMs (\_ -> RetryStart)
+                            ]
+
+                    _ ->
+                        overlayResult GotOverlayResult
 
             Camera _ ->
                 settingsReceived ReceivedSettings
@@ -547,6 +608,9 @@ viewOverlayButton state =
 
         Stopping ->
             button [ class "btn", disabled True ] [ text "Hide the clock" ]
+
+        WaitingForVideo _ ->
+            button [ class "btn", onClick ClickedStopWaiting ] [ text "Stop waiting" ]
 
         _ ->
             button
