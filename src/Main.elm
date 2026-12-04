@@ -441,6 +441,11 @@ applyOverlayResult result state =
                     if isVideoNotSending error then
                         { state | overlay = WaitingForVideo { retrying = False }, status = Just waitingForVideoStatus }
 
+                    else if isAlreadyRunning error then
+                        -- Camera Mode is still running from before this sidebar loaded (e.g. the
+                        -- sidebar was reopened while the clock was on): adopt it.
+                        { state | overlay = Running, status = Just (Status Success "Your local time is shown on your video for everyone in the meeting.") }
+
                     else
                         { state | overlay = Stopped, status = Just (Status Failure ("Could not start the overlay: " ++ error)) }
 
@@ -462,6 +467,14 @@ applyOverlayResult result state =
 isVideoNotSending : String -> Bool
 isVideoNotSending error =
     String.contains "video is not sending" (String.toLower error)
+
+
+{-| Zoom's runRenderingContext error when Camera Mode is already running, e.g. "The app already
+called render Js-api first".
+-}
+isAlreadyRunning : String -> Bool
+isAlreadyRunning error =
+    String.contains "already called render" (String.toLower error)
 
 
 
