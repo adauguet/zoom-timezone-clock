@@ -696,7 +696,7 @@ viewAppearance settings =
             , ( "false", "24-hour (14:05)" )
             , ( "true", "12-hour (2:05 PM)" )
             ]
-        , selectField "Label under the time"
+        , selectField "Sublabel"
             ChangedLabel
             (Settings.labelToString settings.label)
             [ ( "city", "City (Paris)" )
@@ -713,7 +713,7 @@ viewAppearance settings =
             , ( "l", "Large" )
             ]
         , checkboxField "Show seconds" ToggledSeconds settings.seconds
-        , checkboxField "Mirror my video (like a mirror; others will see it mirrored too)" ToggledMirror settings.mirror
+        , checkboxField "Mirror my video (others will see it mirrored too)" ToggledMirror settings.mirror
         , p [ class "hint" ]
             [ text "Your self-view may flip when the clock starts; others see you normally. Tick "
             , em [] [ text "Mirror my video" ]
