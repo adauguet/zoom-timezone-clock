@@ -15,7 +15,12 @@ export const CAPABILITIES = [
   "onMessage",
   "onMyMediaChange",
   "onRunningContextChange",
+  "sendAppToBackground",
 ];
+
+// Nice-to-have APIs: the app works without them, so a client that lacks them is not reported
+// to the user as unsupported.
+const OPTIONAL_CAPABILITIES = ["sendAppToBackground"];
 
 // Settings live in localStorage (same origin for the sidebar and camera webviews).
 const STORAGE_KEY = "zoom-timezone-clock.settings.v1";
@@ -71,7 +76,7 @@ async function main() {
         clientVersion: config.clientVersion,
         product: config.product,
         runningContext: config.runningContext,
-        unsupportedApis: config.unsupportedApis || [],
+        unsupportedApis: (config.unsupportedApis || []).filter((api) => !OPTIONAL_CAPABILITIES.includes(api)),
       },
     },
   });
@@ -81,12 +86,22 @@ async function main() {
 
   if (!config) return;
   if (context === "inCamera") connectCamera(app, config);
-  else connectSidebar(app);
+  else connectSidebar(app, config);
 }
 
 // Sidebar: start/stop Camera Mode and push settings to the running overlay.
-function connectSidebar(app) {
+function connectSidebar(app, config) {
   const report = (action, error = null) => app.ports.overlayResult.send({ action, error });
+
+  // After an automatic start, close the panel: the clock keeps running without it.
+  app.ports.hideApp.subscribe(async () => {
+    if ((config.unsupportedApis || []).includes("sendAppToBackground")) return;
+    try {
+      await zoomSdk.sendAppToBackground();
+    } catch (err) {
+      console.warn("sendAppToBackground failed", err); // the panel just stays open
+    }
+  });
 
   app.ports.startOverlay.subscribe(async () => {
     try {

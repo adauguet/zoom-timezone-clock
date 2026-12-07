@@ -46,6 +46,11 @@ port stopOverlay : () -> Cmd msg
 port sendSettingsToOverlay : Encode.Value -> Cmd msg
 
 
+{-| Sidebar: close the app panel (zoomSdk.sendAppToBackground). The clock keeps running.
+-}
+port hideApp : () -> Cmd msg
+
+
 {-| Camera: draw the participant's camera and this webview, with the given mirroring.
 -}
 port drawCamera : Bool -> Cmd msg
@@ -90,6 +95,7 @@ type alias SidebarState =
     , overlay : Overlay
     , status : Maybe Status
     , footer : String
+    , startedAutomatically : Bool
     }
 
 
@@ -240,6 +246,7 @@ initPage flags =
                             Stopped
                     , status = status
                     , footer = footerText flags.zoom
+                    , startedAutomatically = autoStart
                     }
                 )
             , if autoStart then
@@ -332,7 +339,7 @@ update msg model =
         ( ClickedStart, Sidebar state ) ->
             case state.mode of
                 InMeeting ->
-                    ( { model | page = Sidebar { state | overlay = Starting } }, startOverlay () )
+                    ( { model | page = Sidebar { state | overlay = Starting, startedAutomatically = False } }, startOverlay () )
 
                 _ ->
                     ( { model | page = Sidebar { state | status = Just (Status Warning "Open this app inside a Zoom meeting to put the clock on your video.") } }
@@ -343,7 +350,7 @@ update msg model =
             ( { model | page = Sidebar { state | overlay = Stopping } }, stopOverlay () )
 
         ( ClickedStopWaiting, Sidebar state ) ->
-            ( { model | page = Sidebar { state | overlay = Stopped, status = Nothing } }, Cmd.none )
+            ( { model | page = Sidebar { state | overlay = Stopped, status = Nothing, startedAutomatically = False } }, Cmd.none )
 
         ( RetryStart, Sidebar state ) ->
             case state.overlay of
@@ -360,7 +367,16 @@ update msg model =
         ( GotOverlayResult value, Sidebar state ) ->
             case Decode.decodeValue overlayResultDecoder value of
                 Ok result ->
-                    ( { model | page = Sidebar (applyOverlayResult result state) }, Cmd.none )
+                    ( { model | page = Sidebar (applyOverlayResult result state) }
+                    , -- Close the panel after an automatic start (e.g. when Zoom auto-opens the app),
+                      -- but not when the clock was already running: then the user reopened the panel
+                      -- on purpose, typically to change settings.
+                      if result.action == "start" && result.error == Nothing && state.startedAutomatically then
+                        hideApp ()
+
+                      else
+                        Cmd.none
+                    )
 
                 Err _ ->
                     ( model, Cmd.none )
