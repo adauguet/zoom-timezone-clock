@@ -95,7 +95,7 @@ type alias SidebarState =
     , overlay : Overlay
     , status : Maybe Status
     , footer : String
-    , startedAutomatically : Bool
+    , hideOnStart : Bool
     }
 
 
@@ -152,6 +152,7 @@ type alias ZoomInfo =
     , product : Maybe String
     , runningContext : String
     , unsupportedApis : List String
+    , openedBy : Maybe String
     }
 
 
@@ -167,11 +168,12 @@ flagsDecoder =
 
 zoomInfoDecoder : Decoder ZoomInfo
 zoomInfoDecoder =
-    Decode.map4 ZoomInfo
+    Decode.map5 ZoomInfo
         (Decode.field "clientVersion" Decode.string)
         (Decode.maybe (Decode.field "product" Decode.string))
         (Decode.field "runningContext" Decode.string)
         (Decode.oneOf [ Decode.field "unsupportedApis" (Decode.list Decode.string), Decode.succeed [] ])
+        (Decode.maybe (Decode.field "openedBy" Decode.string))
 
 
 init : Decode.Value -> ( Model, Cmd Msg )
@@ -234,6 +236,19 @@ initPage flags =
                 -- auto-opens it), if the user wants that and the client has the APIs we need.
                 autoStart =
                     flags.settings.autoStart && mode == InMeeting && status == Nothing
+
+                -- Zoom opened the app by itself at meeting start ("uiToggleAuto": the user's
+                -- auto-open setting; "apiAuto": an auto-open API), not the user clicking it.
+                openedByZoom =
+                    case Maybe.andThen .openedBy flags.zoom of
+                        Just "uiToggleAuto" ->
+                            True
+
+                        Just "apiAuto" ->
+                            True
+
+                        _ ->
+                            False
             in
             ( model
                 (Sidebar
@@ -246,7 +261,7 @@ initPage flags =
                             Stopped
                     , status = status
                     , footer = footerText flags.zoom
-                    , startedAutomatically = autoStart
+                    , hideOnStart = autoStart && openedByZoom
                     }
                 )
             , if autoStart then
@@ -339,7 +354,7 @@ update msg model =
         ( ClickedStart, Sidebar state ) ->
             case state.mode of
                 InMeeting ->
-                    ( { model | page = Sidebar { state | overlay = Starting, startedAutomatically = False } }, startOverlay () )
+                    ( { model | page = Sidebar { state | overlay = Starting, hideOnStart = False } }, startOverlay () )
 
                 _ ->
                     ( { model | page = Sidebar { state | status = Just (Status Warning "Open this app inside a Zoom meeting to put the clock on your video.") } }
@@ -350,7 +365,7 @@ update msg model =
             ( { model | page = Sidebar { state | overlay = Stopping } }, stopOverlay () )
 
         ( ClickedStopWaiting, Sidebar state ) ->
-            ( { model | page = Sidebar { state | overlay = Stopped, status = Nothing, startedAutomatically = False } }, Cmd.none )
+            ( { model | page = Sidebar { state | overlay = Stopped, status = Nothing, hideOnStart = False } }, Cmd.none )
 
         ( RetryStart, Sidebar state ) ->
             case state.overlay of
@@ -368,10 +383,9 @@ update msg model =
             case Decode.decodeValue overlayResultDecoder value of
                 Ok result ->
                     ( { model | page = Sidebar (applyOverlayResult result state) }
-                    , -- Close the panel after an automatic start (e.g. when Zoom auto-opens the app),
-                      -- but not when the clock was already running: then the user reopened the panel
-                      -- on purpose, typically to change settings.
-                      if result.action == "start" && result.error == Nothing && state.startedAutomatically then
+                    , -- Close the panel when Zoom auto-opened the app and the clock then started on
+                      -- its own. Never when the user opened the panel or clicked Show.
+                      if result.action == "start" && result.error == Nothing && state.hideOnStart then
                         hideApp ()
 
                       else

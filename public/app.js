@@ -77,6 +77,7 @@ async function main() {
         product: config.product,
         runningContext: config.runningContext,
         unsupportedApis: (config.unsupportedApis || []).filter((api) => !OPTIONAL_CAPABILITIES.includes(api)),
+        openedBy: config.launchContext?.openBy ?? null, // "user", "uiToggleAuto", "apiAuto", "deeplink"
       },
     },
   });
@@ -93,7 +94,7 @@ async function main() {
 function connectSidebar(app, config) {
   const report = (action, error = null) => app.ports.overlayResult.send({ action, error });
 
-  // After an automatic start, close the panel: the clock keeps running without it.
+  // When Zoom auto-opened the app and the clock started, close the panel: the clock keeps running.
   app.ports.hideApp.subscribe(async () => {
     if ((config.unsupportedApis || []).includes("sendAppToBackground")) return;
     try {
