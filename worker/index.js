@@ -21,8 +21,24 @@ export default {
         response = Response.json({ ok: true });
         break;
       default:
-        response = await env.ASSETS.fetch(request);
+        response = noStore(await env.ASSETS.fetch(withoutCacheCheck(request)));
     }
     return withSecurityHeaders(response);
   },
 };
+
+// Zoom's app panel kept an old styles.css after it changed. Never let it store the app's files,
+// and always send the full file (never "304 Not Modified", which would let a stale copy that
+// carries a current ETag stay in use). The files are small.
+function withoutCacheCheck(request) {
+  const headers = new Headers(request.headers);
+  headers.delete("If-None-Match");
+  headers.delete("If-Modified-Since");
+  return new Request(request, { headers });
+}
+
+function noStore(response) {
+  const out = new Response(response.body, response);
+  out.headers.set("Cache-Control", "no-store");
+  return out;
+}
