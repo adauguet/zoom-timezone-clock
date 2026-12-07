@@ -713,11 +713,11 @@ viewAppearance settings =
             , ( "l", "Large" )
             ]
         , checkboxField "Show seconds" ToggledSeconds settings.seconds
-        , checkboxField "Mirror my video (others will see it mirrored too)" ToggledMirror settings.mirror
+        , checkboxField "Mirror my video" ToggledMirror settings.mirror
         , p [ class "hint" ]
-            [ text "Your self-view may flip when the clock starts; others see you normally. Tick "
+            [ text "Due to technical limitations, your self-view flips when the clock starts; others see you as usual. Tick "
             , em [] [ text "Mirror my video" ]
-            , text " to keep your usual self-view."
+            , text " to keep your usual self-view. Others will see you mirrored."
             ]
         ]
 
