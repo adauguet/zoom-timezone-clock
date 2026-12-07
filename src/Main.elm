@@ -595,7 +595,7 @@ viewSidebar model state =
         , section [ class "card" ]
             [ div [ class "row" ]
                 [ div []
-                    [ div [ class "eyebrow" ] [ text "Detected time zone" ]
+                    [ h2 [] [ text "Detected time zone" ]
                     , div [ class "tz" ] [ text model.timeZone ]
                     ]
                 , div [ class "preview-clock" ] [ text (Clock.formatTime model.settings.hourFormat True model.reading) ]
