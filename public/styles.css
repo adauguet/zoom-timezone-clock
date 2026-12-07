@@ -114,6 +114,8 @@ body[data-context="preview-camera"] {
 .btn + .field { margin-top: 8px; } /* room between the Show/Hide button and the settings under it */
 
 .hint { margin: 10px 0 0; font-size: 12px; color: var(--muted); }
+/* Explains the checkbox right above it: close to it, aligned with its label (16px box + 12px gap). */
+.hint.checkbox-hint { margin-top: 0; padding-left: 28px; }
 
 .field { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 6px 0; font-size: 14px; }
 .field select {
