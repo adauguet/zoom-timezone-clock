@@ -1,12 +1,13 @@
 # Project status
 
-_Last updated: 2026-12-04_
+_Last updated: 2026-12-07_
 
 ## Where things stand
 
-- **Zoom Marketplace:** *Timezone Clock* was submitted for review on 2026-10-16 from the personal
-  Zoom account, published as a trader (EU). While it is in review, Zoom locks the app's configuration,
-  including the Development URLs.
+- **Zoom Marketplace:** *Timezone Clock* is **published and active** (seen in the Marketplace app
+  list on 2026-12-07, which shows it as "Published, updated Nov 17 04:00 PM", so it was most likely
+  approved on 2026-11-17). Submitted for review on 2026-10-16 from the personal Zoom account,
+  published as a trader (EU).
 - **Production:** <https://timezoneclock.app> (Cloudflare Worker, custom domain verified in Zoom).
   Since 2026-11-18 it serves the **Elm frontend** from `main` (first deployed as tag `deployed-2026-11-18c`). It was deployed while Zoom's review was still open, so the reviewers now see
   the Elm version instead of the JavaScript one that was submitted. Both request the same nine SDK
@@ -52,7 +53,8 @@ Skipped: what a second participant sees. Still untested: starting the overlay as
 
 ## Next steps
 
-1. **Wait for Zoom's review.** Answer any reviewer feedback (it arrives by email).
+1. **Hide the sidebar after an automatic start** with `zoomSdk.sendAppToBackground()` (see the
+   parked ideas below). First feature after approval; needs a Marketplace update submission.
 2. **Test the Elm frontend in a real meeting.** Done on 2026-11-18 (see above). To repeat it, use
    the *Timezone Clock (dev)* app, never the real app (Zoom rejects tunnel URLs there):
    1. `cloudflared tunnel --url http://localhost:3001` → note the `trycloudflare.com` URL.
