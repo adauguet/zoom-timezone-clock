@@ -112,6 +112,7 @@ body[data-context="preview-camera"] {
 .btn.primary { background: var(--accent); border-color: var(--accent); }
 .btn.primary:hover { background: var(--accent-hover); }
 .btn:disabled { opacity: 0.6; cursor: default; }
+.btn + .field { margin-top: 8px; } /* room between the Show/Hide button and the settings under it */
 
 .hint { margin: 10px 0 0; font-size: 12px; color: var(--muted); }
 
