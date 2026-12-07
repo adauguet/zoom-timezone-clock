@@ -33,12 +33,13 @@ _Last updated: 2026-12-07_
 - **Wait for the camera (deployed 2026-11-23, tag `deployed-2026-11-23`, Worker version `cd1d15f9`):**
   auto-start failed with "Could not start the overlay: Video is not sending" when Zoom auto-opened
   the app before the camera was on. The sidebar now shows "Waiting for your video" and retries every
-  2 s until it is (with a *Stop waiting* button). Frontend-only. **Not yet tested in a live meeting.**
+  2 s until it is (with a *Stop waiting* button). Frontend-only. Tested live with the dev app on
+  2026-12-07 (camera off at join: waiting notice, then the clock once the camera is on).
 - **Adopt a running clock (deployed 2026-12-04, tag `deployed-2026-12-04`, Worker version `9c1a5332`):**
   a user got "Could not start the overlay: The app already called render Js-api first", likely
   when the sidebar reloaded while the clock was running and auto-start tried to start it again. That
-  error now marks the clock as running (Hide works, settings reach it). Frontend-only. **Not yet
-  tested in a live meeting** (repro: start the clock, close the sidebar, reopen it from Apps).
+  error now marks the clock as running (Hide works, settings reach it). Frontend-only. Tested live
+  with the dev app on 2026-12-07 (reopening the panel while the clock runs shows no error).
 - **Pre-Elm JavaScript frontend:** retired from production. Its last deployed state is the tag
   `deployed-2026-11-18b` (with a fix for seconds not ticking until the next minute, a bug the Elm
   version never had). To roll back, check out that tag in a git worktree and run `npm run deploy` there.
@@ -53,8 +54,13 @@ Skipped: what a second participant sees. Still untested: starting the overlay as
 
 ## Next steps
 
-1. **Hide the sidebar after an automatic start** with `zoomSdk.sendAppToBackground()` (see the
-   parked ideas below). First feature after approval; needs a Marketplace update submission.
+1. **Hide the sidebar after an automatic start** (branch `hide-sidebar`, not deployed). The panel
+   closes with `zoomSdk.sendAppToBackground()` only when Zoom auto-opened the app
+   (`launchContext.openBy` is `uiToggleAuto` or `apiAuto`) and the clock then started by itself.
+   Tested live with the dev app on 2026-12-07: auto-open closes the panel (also after waiting for
+   the camera); opening the app yourself keeps it open. Remaining: add `sendAppToBackground` to the
+   published app's Zoom App SDK APIs, submit the update, and merge and deploy only once Zoom
+   approves it.
 2. **Test the Elm frontend in a real meeting.** Done on 2026-11-18 (see above). To repeat it, use
    the *Timezone Clock (dev)* app, never the real app (Zoom rejects tunnel URLs there):
    1. `cloudflared tunnel --url http://localhost:3001` → note the `trycloudflare.com` URL.
