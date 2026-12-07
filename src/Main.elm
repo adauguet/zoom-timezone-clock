@@ -606,7 +606,10 @@ viewSidebar model state =
             , viewOverlayButton state
             , checkboxField "Show the clock automatically" ToggledAutoStart model.settings.autoStart
             , if model.settings.autoStart then
-                checkboxField "Then close this panel" ToggledAutoHide model.settings.autoHide
+                label [ class "field checkbox sub" ]
+                    [ input [ type_ "checkbox", checked model.settings.autoHide, onCheck ToggledAutoHide ] []
+                    , span [] [ text "Close this panel automatically" ]
+                    ]
 
               else
                 text ""

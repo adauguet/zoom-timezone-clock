@@ -127,6 +127,7 @@ body[data-context="preview-camera"] {
 }
 .field.checkbox { justify-content: flex-start; }
 .field.checkbox input { width: 16px; height: 16px; }
+.field.checkbox.sub { padding-left: 24px; } /* depends on the checkbox above it */
 
 .status { display: none; padding: 10px 12px; border-radius: 8px; font-size: 13px; }
 .status[data-kind] { display: block; }
