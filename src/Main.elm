@@ -717,7 +717,7 @@ viewAppearance settings =
         , p [ class "hint" ]
             [ text "Due to technical limitations, your self-view flips when the clock starts; others see you as usual. Tick "
             , em [] [ text "Mirror my video" ]
-            , text " to keep your usual self-view. Others will see you mirrored."
+            , text " to keep your usual self-view; others will see you mirrored."
             ]
         ]
 
