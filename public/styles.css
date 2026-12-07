@@ -128,7 +128,7 @@ body[data-context="preview-camera"] {
   max-width: 55%;
 }
 .field.checkbox { justify-content: flex-start; }
-.field.checkbox input { width: 16px; height: 16px; }
+.field.checkbox input { width: 16px; height: 16px; margin: 0; }
 .field.checkbox.sub { padding-top: 0; } /* sits close to the checkbox it depends on */
 
 .status { display: none; padding: 10px 12px; border-radius: 8px; font-size: 13px; }
