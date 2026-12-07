@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-11-23_
+_Last updated: 2026-12-04_
 
 ## Where things stand
 
@@ -33,6 +33,11 @@ _Last updated: 2026-11-23_
   auto-start failed with "Could not start the overlay: Video is not sending" when Zoom auto-opened
   the app before the camera was on. The sidebar now shows "Waiting for your video" and retries every
   2 s until it is (with a *Stop waiting* button). Frontend-only. **Not yet tested in a live meeting.**
+- **Adopt a running clock (deployed 2026-12-04, tag `deployed-2026-12-04`, Worker version `9c1a5332`):**
+  a user got "Could not start the overlay: The app already called render Js-api first", likely
+  when the sidebar reloaded while the clock was running and auto-start tried to start it again. That
+  error now marks the clock as running (Hide works, settings reach it). Frontend-only. **Not yet
+  tested in a live meeting** (repro: start the clock, close the sidebar, reopen it from Apps).
 - **Pre-Elm JavaScript frontend:** retired from production. Its last deployed state is the tag
   `deployed-2026-11-18b` (with a fix for seconds not ticking until the next minute, a bug the Elm
   version never had). To roll back, check out that tag in a git worktree and run `npm run deploy` there.
@@ -85,4 +90,7 @@ Skipped: what a second participant sees. Still untested: starting the overlay as
   privacy policy, Stripe via Zoom), a favicon, minifying `elm.js`, hiding the sidebar after an
   automatic start with `zoomSdk.sendAppToBackground()` (new capability, so a Marketplace update
   submission after approval; try it on the dev app first, and only hide when the clock started
-  automatically, not when the user opened the app to change settings).
+  automatically, not when the user opened the app to change settings). Zoom's auto-open always
+  opens the sidebar, so the panel will still flash open briefly; the clock keeps running once the
+  sidebar is closed (checked live on 2026-11-18). Asked for again on 2026-11-25: do this first once
+  Zoom approves the app.
