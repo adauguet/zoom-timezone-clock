@@ -692,7 +692,7 @@ viewAppearance settings =
         , selectField "Hour format"
             ChangedHourFormat
             (Settings.hourFormatToString settings.hourFormat)
-            [ ( "auto", "Follow my system" )
+            [ ( "auto", "System" )
             , ( "false", "24-hour (14:05)" )
             , ( "true", "12-hour (2:05 PM)" )
             ]
