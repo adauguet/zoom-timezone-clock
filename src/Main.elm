@@ -261,7 +261,7 @@ initPage flags =
                             Stopped
                     , status = status
                     , footer = footerText flags.zoom
-                    , hideOnStart = autoStart && openedByZoom
+                    , hideOnStart = autoStart && openedByZoom && flags.settings.autoHide
                     }
                 )
             , if autoStart then
@@ -311,6 +311,7 @@ type Msg
     | ToggledSeconds Bool
     | ToggledMirror Bool
     | ToggledAutoStart Bool
+    | ToggledAutoHide Bool
     | ClickedStart
     | ClickedStop
     | ClickedStopWaiting
@@ -350,6 +351,9 @@ update msg model =
 
         ( ToggledAutoStart on, Sidebar state ) ->
             editSettings (\settings -> { settings | autoStart = on }) state model
+
+        ( ToggledAutoHide on, Sidebar state ) ->
+            editSettings (\settings -> { settings | autoHide = on }) state model
 
         ( ClickedStart, Sidebar state ) ->
             case state.mode of
@@ -601,6 +605,11 @@ viewSidebar model state =
             [ h2 [] [ text "Overlay" ]
             , viewOverlayButton state
             , checkboxField "Show the clock automatically when I open the app in a meeting" ToggledAutoStart model.settings.autoStart
+            , if model.settings.autoStart then
+                checkboxField "Close this panel once the clock is on, when Zoom opens the app for me at the start of a meeting" ToggledAutoHide model.settings.autoHide
+
+              else
+                text ""
             , p [ class "hint" ] [ text "Each participant runs this app once; their own clock is then part of their video stream and visible to everyone, with no extra setup." ]
             , p [ class "hint" ]
                 [ text "Your self-view may flip when the clock starts; others see you normally. Tick "
