@@ -613,11 +613,6 @@ viewSidebar model state =
 
               else
                 text ""
-            , p [ class "hint" ]
-                [ text "Your self-view may flip when the clock starts; others see you normally. Tick "
-                , em [] [ text "Mirror my video" ]
-                , text " below to keep your usual self-view."
-                ]
             ]
         , viewAppearance model.settings
         , section [ class "card preview-card" ]
@@ -719,6 +714,11 @@ viewAppearance settings =
             ]
         , checkboxField "Show seconds" ToggledSeconds settings.seconds
         , checkboxField "Mirror my video (like a mirror; others will see it mirrored too)" ToggledMirror settings.mirror
+        , p [ class "hint" ]
+            [ text "Your self-view may flip when the clock starts; others see you normally. Tick "
+            , em [] [ text "Mirror my video" ]
+            , text " to keep your usual self-view."
+            ]
         ]
 
 
