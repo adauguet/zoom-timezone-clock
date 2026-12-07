@@ -613,7 +613,6 @@ viewSidebar model state =
 
               else
                 text ""
-            , p [ class "hint" ] [ text "Each participant runs this app once; their own clock is then part of their video stream and visible to everyone, with no extra setup." ]
             , p [ class "hint" ]
                 [ text "Your self-view may flip when the clock starts; others see you normally. Tick "
                 , em [] [ text "Mirror my video" ]
