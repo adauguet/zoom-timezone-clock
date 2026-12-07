@@ -604,9 +604,9 @@ viewSidebar model state =
         , section [ class "card" ]
             [ h2 [] [ text "Overlay" ]
             , viewOverlayButton state
-            , checkboxField "Show the clock automatically when I open the app in a meeting" ToggledAutoStart model.settings.autoStart
+            , checkboxField "Show the clock automatically" ToggledAutoStart model.settings.autoStart
             , if model.settings.autoStart then
-                checkboxField "Close this panel once the clock is on, when Zoom opens the app for me at the start of a meeting" ToggledAutoHide model.settings.autoHide
+                checkboxField "Then close this panel" ToggledAutoHide model.settings.autoHide
 
               else
                 text ""
